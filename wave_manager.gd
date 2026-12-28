@@ -4,7 +4,7 @@ extends Node
 ## Ondas fechadas (01/12/2026, pedido do usuário):
 ##   1 — só esqueletos;
 ##   2 — lobos-gigantes zumbis;
-##   3 — o dragão cruza o mapa e destrói TODAS as torres; quando ele sai, 3 gigantes, um em cada
+##   3 — o dragão cruza o mapa e destrói as torres do meio; quando ele sai, 3 gigantes, um em cada
 ##       estrada (o Jon mata com a espada de fogo; se um passar, fim de jogo);
 ##   4 — final: Rei do Gelo sozinho. Matar o Rei do Gelo = vitória.
 ## Entre as ondas há uma pausa (BREAK_TIME) para construir.

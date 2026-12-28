@@ -16,7 +16,7 @@ func _setup() -> void:
 	barricade_mult = 7.2   ## 101 na barricada: cai em 3 golpes (usuário 28/12)
 	move_speed   = 20.0    ## "bem lentão" (esqueleto 49, lobo 90)
 	lives_damage = 3     ## se um passar, fim de jogo (usuário 28/12)
-	gold_reward  = 100    ## 3 × 100 (usuário 28/12)
+	gold_reward  = 10     ## os 400 dos lobos já pagam a Obsidiana; 3 × 100 sobravam (usuário 28/12)
 	char_folder  = "giant"
 	sprite_px    = 98.0    ## 70% de 140 (usuário 23/12: personagens menores)
 	walk_frame_time   = 0.24   ## passos pesados e pausados (padrão 0,12)

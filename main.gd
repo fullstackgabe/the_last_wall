@@ -177,7 +177,7 @@ func _show_game_over() -> void:
 ## O Night King morreu na onda final.
 func _show_victory() -> void:
 	Sfx.stop_wind()
-	_show_end("VITÓRIA", Styles.ICE)
+	_show_end("VOCÊ VENCEU", Styles.SNOW)
 
 func _show_end(text: String, color: Color) -> void:
 	var canvas := _overlay(text, color, "Jogar de novo", _restart)

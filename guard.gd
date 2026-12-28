@@ -176,6 +176,16 @@ func take_damage(amount: float, _from_hero := false) -> void:
 		t.tween_property(self, "modulate:a", 0.0, 0.5)
 		t.tween_callback(queue_free)
 
+## A torre caiu: para de lutar e some devagar, sem grito.
+func vanish() -> void:
+	hp = 0.0
+	remove_from_group("heroes")
+	if not is_inside_tree():
+		return
+	var t := create_tween()
+	t.tween_property(self, "modulate:a", 0.0, 1.5)
+	t.tween_callback(queue_free)
+
 func is_up() -> bool:
 	return hp > 0.0
 

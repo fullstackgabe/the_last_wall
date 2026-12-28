@@ -69,11 +69,11 @@ func _spawn(i: int) -> void:
 	_guards[i] = g
 	g.go_to(formation(rally)[i], rally, _dir)
 
-## Vendida ou destruída pelo dragão: os guardiões somem junto.
+## Vendida ou destruída pelo dragão: os guardiões somem aos poucos (usuário 28/12).
 func _exit_tree() -> void:
 	for g in _guards:
-		if is_instance_valid(g):
-			g.queue_free()
+		if is_instance_valid(g) and g.is_up():
+			g.vanish()
 
 # ---------------------------------------------------------------------------
 # Posto

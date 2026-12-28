@@ -15,7 +15,7 @@ signal cancelled
 
 ## locked = torre planejada, ainda não implementada (não aparece no menu).
 ## Preços do usuário (28/12), na ordem do roteiro: Flecha no início, Guardiões durante os esqueletos, Fogo
-## Grego antes dos lobos; o dragão quebra tudo e os gigantes pagam a Obsidiana para o chefe.
+## Grego antes dos lobos; o dragão quebra as do meio e o ouro dos lobos paga a Obsidiana para o chefe.
 const TOWER_DEFS := [
 	{"type": "archer",      "label": "Torre de Flecha", "cost": 100,  "locked": false,
 	 "desc": "Vários ataques em menos tempo",

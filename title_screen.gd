@@ -276,25 +276,62 @@ func _build_help() -> Control:
 	var shade := ColorRect.new()   ## primeiro filho: `fit_canvas` estica até as bordas
 	shade.color = Color(0, 0, 0, 0.8)
 	dim.add_child(shade)
-	## uma dica por bloco, todas com o mesmo espaço entre elas (usuário 28/12)
-	var tips := VBoxContainer.new()
-	tips.size = Vector2(1280, 720)   ## no meio exato da tela
-	tips.alignment = BoxContainer.ALIGNMENT_CENTER
-	tips.add_theme_constant_override("separation", 26)
-	tips.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for tip in ["Construa torres nos círculos de pedra.",
-			Styles.tap_word() + " no mapa para mover o herói.",
-			"Cada golpe com a espada apagada junta fogo.\n" + Styles.tap_word() + " nela para acender ou apagar.",
-			"Cada inimigo que passa pelo castelo tira vidas."]:
-		var txt := Label.new()
-		txt.text = tip
-		txt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-		txt.add_theme_font_size_override("font_size", 24)
-		txt.add_theme_color_override("font_color", Styles.SNOW)
-		tips.add_child(txt)
-	dim.add_child(tips)
+	var title := Label.new()
+	title.text = "TUTORIAL"
+	title.position = Vector2(0, 96)
+	title.size = Vector2(1280, 0)
+	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	title.add_theme_font_size_override("font_size", 56)
+	title.add_theme_color_override("font_color", Styles.SNOW)
+	dim.add_child(title)
+	## um cartão de gelo por dica: figura do jogo em cima, frase curta embaixo (usuário 28/12)
+	var cards := HBoxContainer.new()
+	cards.position = Vector2(0, 226)
+	cards.size = Vector2(1280, 330)
+	cards.alignment = BoxContainer.ALIGNMENT_CENTER
+	cards.add_theme_constant_override("separation", 24)
+	cards.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for tip in [["res://characters/archer_tower/icon.png", "Construa torres nos círculos de pedra."],
+			["res://characters/jon_snow/stopped.png", Styles.tap_word() + " no mapa para mover o herói."],
+			["res://ui/sword_icon.png", "Golpes juntam fogo. " + Styles.tap_word() + " na espada para acender."],
+			["res://characters/skeleton/stopped.png", "Inimigo que passa tira vidas."]]:
+		cards.add_child(_tip_card(tip[0], tip[1]))
+	dim.add_child(cards)
 	dim.add_child(_back_arrow(func(): dim.visible = false))
 	return dim
+
+func _tip_card(art_path: String, text: String) -> Control:
+	var card := PanelContainer.new()
+	card.custom_minimum_size = Vector2(264, 330)
+	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	card.add_theme_stylebox_override("panel", Styles.ice_box("ice_panel", 20.0, 20.0))
+	var box := VBoxContainer.new()
+	box.add_theme_constant_override("separation", 14)
+	card.add_child(box)
+	var art: Texture2D = load(art_path)
+	var crop := AtlasTexture.new()   ## só a parte desenhada
+	crop.atlas = art
+	crop.region = Rect2(art.get_image().get_used_rect())
+	var pic := TextureRect.new()
+	pic.texture = crop
+	pic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	var k := maxf(1.0, floorf(150.0 / crop.region.size.y))   ## aumento inteiro: pixels iguais
+	pic.custom_minimum_size = crop.region.size * k
+	pic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
+	pic.size_flags_vertical = Control.SIZE_SHRINK_CENTER | Control.SIZE_EXPAND
+	box.add_child(pic)
+	var txt := Label.new()
+	txt.text = text
+	txt.custom_minimum_size = Vector2(224, 104)
+	txt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
+	txt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	txt.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
+	txt.add_theme_font_size_override("font_size", 22)
+	txt.add_theme_color_override("font_color", Styles.SNOW)
+	box.add_child(txt)
+	return card
 
 ## Setinha de voltar sem moldura, igual à do Hordas do Deserto, em azul (usuário 28/12). A área de toque
 ## (64×64) é maior que o desenho; Esc faz o mesmo.

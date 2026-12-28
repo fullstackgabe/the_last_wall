@@ -12,7 +12,7 @@ var TOWER_HEIGHT_PX: float = 148.0   ## altura da torre desenhada, no mundo (art
 var ARROW_TOP_DY:    float = 12.0    ## o projétil nasce um pouco abaixo do topo (a balista)
 var sprite_path:     String = "res://characters/archer_tower/stopped.png"
 var proj_texture:    String = "res://projectiles/arrow.png"
-var proj_angle:      float  = 0.75 * PI   ## para onde a ponta aponta no PNG (flecha: diagonal para baixo-esquerda)
+var proj_angle:      float  = -0.25 * PI  ## para onde a ponta aponta no PNG (flecha: diagonal para cima-direita)
 var proj_speed:      float  = 480.0
 var proj_px:         float  = 34.0
 var boss_mult:       float  = 0.18        ## no Rei do Gelo: 20 × 0,18 = 3,6 por flecha, o mesmo de quando eram 9 × 0,4 (28/12); as outras torres definem o seu

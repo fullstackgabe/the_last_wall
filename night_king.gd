@@ -12,7 +12,7 @@ func _setup() -> void:
 	hp           = 1000.0
 	move_speed   = 45.0
 	lives_damage = 3      ## passou = perde 3 vidas (todas, no começo)
-	gold_reward  = 50
+	gold_reward  = 0      ## a partida acaba com ele
 	barricade_mult = 4.6  ## 101 na barricada: cai em 3 golpes (antes 8; usuário 28/12)
 	hero_mult    = 4.5    ## ~100 por golpe: Jon e guardiões caem em 3 (só a Obsidiana resolve, usuário 28/12)
 	hero_resist  = 0.15   ## o Jon fere pouco o Night King (~2 por golpe); quem mata são as torres de vidro de dragão

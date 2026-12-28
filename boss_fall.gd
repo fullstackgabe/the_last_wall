@@ -1,49 +1,36 @@
 class_name BossFall
 extends Node2D
 ## Morte do Rei do Gelo (PixelLab, 24 quadros, usuário 28/12: "bem massa antes do aviso de fim"): a espada quebra
-## e ele urra com rachaduras de luz (som `boss_die`), ajoelha e explode em gelo; sobra a coroa.
-## A vitória só aparece depois de TOTAL s (wave_manager.gd). A câmera chega perto e fica na coroa.
+## e ele urra com rachaduras de luz (som `boss_die`), ajoelha e explode em gelo; sobra o elmo.
+## Sempre de frente, para onde quer que ele estivesse virado (usuário 28/12).
+## A vitória só aparece depois de TOTAL s (wave_manager.gd). A câmera chega perto e fica no elmo.
 
 const KNEEL := 1.7      ## começa a ajoelhar
 const BOOM := 2.6       ## explode
 const AFTER := 0.09     ## s por quadro depois da explosão
 const TOTAL := 5.2
 const FRAMES := 24
-const FOLDER := "res://characters/night_king/death/%s/frame_%03d.png"
-## por direção: quadro em que ajoelha e quadro do clarão (de costas usa o desenho de frente)
-const MARKS := {"south": [8, 13], "east": [8, 14], "west": [8, 11]}
+const FOLDER := "res://characters/night_king/death/south/frame_%03d.png"
+const KNEEL_FRAME := 8    ## quadro em que ajoelha
+const BOOM_FRAME := 13    ## quadro do clarão
 const ZOOM := 2.6       ## quanto a câmera aproxima
 const VIEW := Vector2(1280, 720)
 const WORLD := Rect2(0, 0, 1600, 896)
 const _SoftFire = preload("res://soft_fire.gd")
 
-static var _cache := {}
+static var _frames: Array = []
 
 var _body: Sprite2D
-var _frames: Array = []
-var _kneel := 8
-var _boom := 13
 var _t := 0.0
 var _exploded := false
 
-static func frames_for(dir: String) -> Array:
-	if not _cache.has(dir):
-		var list := []
-		for i in FRAMES:
-			list.append(load(FOLDER % [dir, i]))
-		_cache[dir] = list
-	return _cache[dir]
-
 static func warm_up() -> void:
-	for dir in MARKS:
-		frames_for(dir)
+	if _frames.is_empty():
+		for i in FRAMES:
+			_frames.append(load(FOLDER % i))
 
-func setup(sprite: Sprite2D, dir: String) -> void:
-	if not MARKS.has(dir):
-		dir = "south"
-	_frames = frames_for(dir)
-	_kneel = MARKS[dir][0]
-	_boom = MARKS[dir][1]
+func setup(sprite: Sprite2D, _dir: String) -> void:
+	warm_up()
 	z_index = 60   ## por cima de árvores, torres e barras: é a cena
 	_body = Sprite2D.new()
 	_body.texture = _frames[0]
@@ -66,10 +53,10 @@ func _process(delta: float) -> void:
 
 func _frame_at(t: float) -> int:
 	if t < KNEEL:
-		return int(t / KNEEL * _kneel)
+		return int(t / KNEEL * KNEEL_FRAME)
 	if t < BOOM:
-		return _kneel + int((t - KNEEL) / (BOOM - KNEEL) * (_boom - _kneel))
-	return mini(_boom + int((t - BOOM) / AFTER), FRAMES - 1)
+		return KNEEL_FRAME + int((t - KNEEL) / (BOOM - KNEEL) * (BOOM_FRAME - KNEEL_FRAME))
+	return mini(BOOM_FRAME + int((t - BOOM) / AFTER), FRAMES - 1)
 
 func _explode() -> void:
 	Sfx.play("fire_explode", -6.0, 0.0)
@@ -117,7 +104,7 @@ func _snow() -> void:
 	move_child(p, 0)   ## atrás dos estilhaços
 	p.emitting = true
 
-## Chega perto dele, treme na explosão e fica na coroa até a vitória.
+## Chega perto dele, treme na explosão e fica no elmo até a vitória.
 func _camera() -> void:
 	var cam := get_viewport().get_camera_2d()
 	if cam == null:

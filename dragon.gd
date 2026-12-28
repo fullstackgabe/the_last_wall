@@ -2,7 +2,7 @@ class_name IceDragon
 extends Node2D
 
 ## Dragão de gelo, entre os lobos e os gigantes: cruza o mapa da esquerda para a direita, congela e
-## destrói todas as torres no caminho e vai embora. Não é alvo de nada. Ao sair, `gone`.
+## destrói as torres do meio (as das pontas ficam) e vai embora. Não é alvo de nada. Ao sair, `gone`.
 
 signal gone
 
@@ -12,7 +12,7 @@ const SPEED       := 260.0          ## px/s
 const FLY_Y       := 400.0          ## altura do voo (em cima da Muralha)
 const SCALE       := 2.1            ## dragão de 199 px → ~420 px no mundo
 const MOUTH       := Vector2(77, 22) ## boca relativa ao centro do PNG de 256 px
-const TARGETS     := 8       ## todos os slots: não sobra torre (usuário 28/12)
+const MIDDLE      := 200.0   ## só ataca torres a até essa distância (em x) do meio do mapa; as das pontas ficam (usuário 28/12)
 const BREATH_TIME := 1.2
 const BREATH_REACH := 230.0   ## para a essa distância (em x) antes da torre: o jato fica longo e na diagonal
 
@@ -44,11 +44,9 @@ func _ready() -> void:
 	position = Vector2(-300.0 - _side(), FLY_Y)
 	Sfx.play("dragon_roar", -2.0, 0.0)   ## rugido ao entrar (usuário 14/12)   ## Freesound CC0, escolha do usuário 15/12
 
-## pads: os slots do mapa. Escolhe até TARGETS torres e as ordena pela ordem de passagem.
+## pads: os slots do mapa. Pega as torres do meio, na ordem de passagem.
 func pick_targets(pads: Array) -> void:
-	var built := pads.filter(func(p): return not p.is_free())
-	built.shuffle()
-	built = built.slice(0, TARGETS)
+	var built := pads.filter(func(p): return not p.is_free() and absf(p.global_position.x - 800.0) < MIDDLE)
 	built.sort_custom(func(a, b): return a.global_position.x < b.global_position.x)
 	for p in built:
 		_targets.append([p, p.tower])

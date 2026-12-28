@@ -37,7 +37,7 @@ func setup(from: Vector2, to: Vector2, dmg: float, boss: float) -> void:
 func _ready() -> void:
 	z_index = 20
 	global_position = _from
-	## bola de fogo desenhada pela IA (8 quadros, cauda para trás), gira na direção do voo
+	## chama em cometa (`tools/fireball.py`, 8 quadros, cauda para trás), gira na direção do voo
 	for i in 8:
 		_ball_frames.append(load("res://fx/wildfire_ball/frame_%03d.png" % i))
 	_ball = Sprite2D.new()

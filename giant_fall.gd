@@ -1,5 +1,5 @@
 extends Node2D
-## Morte do gigante (PixelLab, 16 quadros por direção), no tempo do som `giant_die` (usuário 28/12):
+## Morte do gigante (PixelLab, 16 quadros de lado e 24 de frente), no tempo do som `giant_die` (usuário 28/12):
 ## urra e cambaleia até 2,2 s, cai de joelhos no silêncio e bate no chão junto com o baque (3,0 s).
 
 const ROAR := 2.2       ## fim do rugido no som
@@ -7,10 +7,9 @@ const IMPACT := 3.0     ## baque no som
 const AFTER := 0.1      ## s por quadro depois do baque
 const STAY := 5.2       ## quando o corpo começa a sumir
 const FADE := 0.8
-const FRAMES := 16
 const FOLDER := "res://characters/giant/death/%s/frame_%03d.png"
-## por direção: quadro em que ajoelha e quadro em que o corpo já está no chão
-const MARKS := {"south": [6, 11], "east": [7, 8], "west": [7, 10], "north": [6, 10]}
+## por direção: quadro em que para de urrar, quadro em que o corpo já está no chão e total; de costas cai de frente (usuário 28/12)
+const MARKS := {"south": [8, 16, 24], "east": [7, 8, 16], "west": [7, 10, 16]}
 const _SoftFire = preload("res://soft_fire.gd")
 
 static var _cache := {}
@@ -26,7 +25,7 @@ var _landed := false
 static func frames_for(dir: String) -> Array:
 	if not _cache.has(dir):
 		var list := []
-		for i in FRAMES:
+		for i in MARKS[dir][2]:
 			list.append(load(FOLDER % [dir, i]))
 		_cache[dir] = list
 	return _cache[dir]
@@ -66,7 +65,7 @@ func _frame_at(t: float) -> int:
 		return int(t / ROAR * _kneel)
 	if t < IMPACT:
 		return _kneel + int((t - ROAR) / (IMPACT - ROAR) * (_down - _kneel))
-	return mini(_down + int((t - IMPACT) / AFTER), FRAMES - 1)
+	return mini(_down + int((t - IMPACT) / AFTER), _frames.size() - 1)
 
 ## Poeira de neve em volta do corpo caído.
 func _dust() -> void:
