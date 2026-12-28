@@ -10,7 +10,7 @@ func _setup() -> void:
 	melee_damage = 12.5
 	move_speed   = 49.0   ## 55 → 45 → 50 → 47 → 49
 	lives_damage = 1
-	gold_reward  = 10     ## 10 → 8 → 10 → 9 → 10 (pedido do usuário)
+	gold_reward  = 17     ## a onda 1 define 17/17/16 (`WaveManager.SKELETON_GOLD`): 500 no total
 	char_folder  = "skeleton"
 	sprite_px    = 67.2    ## 70% do PNG (usuário 23/12: personagens menores)
 	attack_frame_time = 0.14   ## 8 quadros: mesmo ritmo de antes (4 × 0,28)

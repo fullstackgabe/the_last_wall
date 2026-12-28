@@ -66,16 +66,15 @@ const _PAD_CELLS: Array[Vector2i] = []
 const PATIO_INSET := 48.0
 const SLOT_X_LEFT  := 136.0 + PATIO_INSET          ## 184
 const SLOT_X_RIGHT := 764.0 - PATIO_INSET          ## 716
-const SLOT_STEP    := (SLOT_X_RIGHT - SLOT_X_LEFT) / 3.0
 const WALL_ROW_Y   := 598.0
 const PATIO_ROW_Y  := 692.0 + PATIO_INSET          ## 740
 ## 8 slots em lugares estratégicos (pedido do usuário, 01/12/2026: "4 em cima e 4 embaixo").
-## Muralha: 2 perto do portão (todos passam por ali) + 2 mais para fora (alcançam as estradas
-## da floresta). Pátio: 2 colados na estrada do meio (barricada e Night King) + 2 nas pontas
+## As duas fileiras usam as mesmas 4 colunas (usuário 28/12).
+## Muralha: 2 perto do portão (todos passam por ali) + 2 nas pontas. Pátio: 2 colados na estrada do meio (barricada e Night King) + 2 nas pontas
 ## (saída do pátio, última defesa). Sem limite de torres: dá para ocupar todos.
 const _PAD_POS: Array[Vector2] = [
-	Vector2(SLOT_X_LEFT + SLOT_STEP,        WALL_ROW_Y),  Vector2(SLOT_X_RIGHT,                     WALL_ROW_Y),
-	Vector2(1600.0 - SLOT_X_RIGHT,          WALL_ROW_Y),  Vector2(1600.0 - SLOT_X_LEFT - SLOT_STEP, WALL_ROW_Y),
+	Vector2(SLOT_X_LEFT,                    WALL_ROW_Y),  Vector2(SLOT_X_RIGHT,                     WALL_ROW_Y),
+	Vector2(1600.0 - SLOT_X_RIGHT,          WALL_ROW_Y),  Vector2(1600.0 - SLOT_X_LEFT,             WALL_ROW_Y),
 	Vector2(SLOT_X_LEFT,                    PATIO_ROW_Y), Vector2(SLOT_X_RIGHT,                     PATIO_ROW_Y),
 	Vector2(1600.0 - SLOT_X_RIGHT,          PATIO_ROW_Y), Vector2(1600.0 - SLOT_X_LEFT,             PATIO_ROW_Y),
 ]

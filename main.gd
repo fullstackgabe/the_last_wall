@@ -28,6 +28,7 @@ var _wave_manager   = null
 var _jon_snow       = null
 var _hud = null
 var _fire_sword     := false   ## espada de fogo ativa agora (vale também para o Jon ressuscitado)
+var _sword_taught   := false   ## o aviso da espada no gigante já apareceu nesta partida
 var _respawning:    bool  = false
 var _respawn_timer: float = 0.0
 var _respawn_btn:   Button = null
@@ -52,7 +53,8 @@ func _ready() -> void:
 	GameState.state_changed.connect(_on_state_changed)
 	var hud = _Hud.new()
 	add_child(hud)
-	_wave_manager.wave_changed.connect(hud.set_wave)
+	_wave_manager.wave_break.connect(hud.announce_wave)   ## "ONDA N" antes de cada onda (usuário 28/12)
+	hud.announce_wave(1, _WaveManager.FIRST_DELAY)
 	## espada de fogo: carrega com as mortes, ativa por um tempo ao clicar
 	_hud = hud   ## a espada de fogo só carrega com golpes do Jon (ligado em _spawn_jon_snow)
 	hud.sword_power.activated.connect(func():
@@ -108,7 +110,21 @@ func _build_respawn_ui() -> void:
 	_respawn_label.custom_minimum_size = Vector2(200, 24)
 	_respawn_canvas.add_child(_respawn_label)
 
+## 1º gigante já dentro da tela e espada com fogo: mostra o aviso, uma vez por partida. Quem já está
+## com a espada acesa não precisa dele.
+func _check_sword_tutorial() -> void:
+	var giant = _wave_manager._giant
+	if _sword_taught or not is_instance_valid(giant) or giant.global_position.y < 90.0:
+		return
+	if _fire_sword:
+		_sword_taught = true
+	elif is_instance_valid(_jon_snow) and _hud.sword_power.charge() >= _hud.sword_power.HINT_FROM:
+		_sword_taught = true
+		_tower_menu.hide_menu()
+		_hud.show_sword_tutorial()
+
 func _process(delta: float) -> void:
+	_check_sword_tutorial()
 	if not _respawning:
 		if not is_instance_valid(_jon_snow) and not _respawn_canvas.visible:
 			_respawning = true
@@ -138,10 +154,12 @@ func _on_tower_chosen(tower_type: String, pad) -> void:
 		if t != null:
 			GameState.add_gold(_tower_menu.sell_value(t.tower_type))
 			t.queue_free()
+			Sfx.play("sell", -12.2)   ## moedinhas (usuário 28/12)
 		return
 	var script = TOWER_SCRIPTS.get(tower_type)
 	if script and not _tower_menu.already_built(tower_type, pad) and GameState.spend_gold(_tower_menu.get_cost(tower_type)):
 		pad.place_tower(script.new())
+		Sfx.play("build", -16.3)   ## batida (usuário 28/12)
 
 func _on_state_changed(new_state: GameState.State) -> void:
 	if new_state == GameState.State.GAME_OVER:
@@ -161,7 +179,7 @@ func _show_end(text: String, color: Color) -> void:
 	var menu := Button.new()
 	menu.text = "Menu"
 	menu.position = Vector2((1280 - Styles.ICE_BUTTON.x) / 2.0, 426)
-	Styles.ice_button(menu)
+	Styles.ice_button(menu, 22, true)
 	menu.pressed.connect(func():
 		get_tree().paused = false
 		GameState.reset()

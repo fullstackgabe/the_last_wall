@@ -19,18 +19,20 @@ const BLADE_TOP := 3.0         ## ponta da lâmina no PNG (px)
 const BLADE_BOTTOM := 96.0     ## onde a lâmina encontra a guarda (px)
 const BLADE_X := 14.0          ## eixo da lâmina no PNG
 const PAD := Vector2(10, 6)
-## Aviso à esquerda do quadro (usuário 22/12: "algo mais intuitivo"): aparece quando dá para acender.
-const HINT_FROM := 0.25        ## com menos fogo que isso (6 golpes) não vale chamar a atenção
+## Aviso "Clique para acender" à esquerda do quadro: só depois do modal do 1º gigante (sword_tutorial.gd, usuário 28/12).
+const HINT_FROM := 0.25        ## com menos fogo que isso (6 golpes) o aviso do gigante espera
 const HINT_FONT := 18
-const HINT_ARROW := 30.0       ## espaço da seta
+const HINT_GAP := 34.0         ## espaço da seta, entre a frase e o quadro
 
 var _fuel := 0.0            ## fogo guardado, em golpes (0..FIRE_HITS)
 var _active := false
 var _t := 0.0
 var _icon: Texture2D
+var _frame := Styles.ice_box("ice_panel")
 var _isz := Vector2.ZERO       ## tamanho do PNG em pé (28×130)
 var _fire: CPUParticles2D
 var _core: CPUParticles2D
+var highlighted := false       ## ligado pelo sword_tutorial.gd
 var _hint := 0.0               ## 0 escondido, 1 à mostra
 var _hint_text := "Clique para acender"
 var _hint_w := 0.0
@@ -47,12 +49,12 @@ func _ready() -> void:
 	set_anchors_preset(Control.PRESET_TOP_RIGHT)
 	offset_left = -sz.x - 12.0
 	offset_right = -12.0
-	offset_top = 12.0
-	offset_bottom = 12.0 + sz.y
+	offset_top = 16.0
+	offset_bottom = 16.0 + sz.y
 	mouse_filter = Control.MOUSE_FILTER_STOP
 	if DisplayServer.is_touchscreen_available():
 		_hint_text = "Toque para acender"
-	_hint_w = ThemeDB.fallback_font.get_string_size(_hint_text, HORIZONTAL_ALIGNMENT_LEFT, -1, HINT_FONT).x + 24.0
+	_hint_w = ThemeDB.fallback_font.get_string_size(_hint_text, HORIZONTAL_ALIGNMENT_LEFT, -1, HINT_FONT).x
 	_fire = _make_fire(60, 0.32, 0.22, 0.42,
 		[Color(1.0, 0.8, 0.3, 0.95), Color(1.0, 0.4, 0.05, 0.75), Color(0.5, 0.08, 0.0, 0.0)])
 	_core = _make_fire(35, 0.22, 0.13, 0.26,
@@ -103,11 +105,11 @@ func add_kill(amount: int = 1) -> void:
 	_fuel = minf(_fuel + float(amount) * FIRE_HITS / KILLS_TO_CHARGE, FIRE_HITS)
 
 func _hint_on() -> bool:
-	return is_ready() and charge() >= HINT_FROM
+	return highlighted and is_ready()
 
 ## A frase e a seta também contam como a espada: clicar nelas acende.
 func _has_point(point: Vector2) -> bool:
-	var left := -(_hint_w + HINT_ARROW) if _hint_on() else 0.0
+	var left := -(_hint_w + HINT_GAP) if _hint_on() else 0.0
 	return Rect2(left, 0.0, size.x - left, size.y).has_point(point)
 
 func _gui_input(event: InputEvent) -> void:
@@ -118,6 +120,7 @@ func _gui_input(event: InputEvent) -> void:
 			expired.emit()
 		elif is_ready():
 			_active = true
+			highlighted = false   ## acendeu uma vez: o aviso some
 			activated.emit()
 
 func _fill() -> float:
@@ -158,12 +161,13 @@ func _process(delta: float) -> void:
 func _draw() -> void:
 	var pulse := 0.5 + 0.5 * sin(_t * 6.0)
 	## quadro igual ao painel do HUD; brilha em laranja a cada batida quando dá para acender
-	var border := Styles.GOLD.lerp(Color(1.0, 0.62, 0.18), _hint)
 	for i in 3:
 		if _beat > 0.05:
-			draw_style_box(Styles.bordered(Color.TRANSPARENT, Color(1.0, 0.55, 0.1, _beat * (0.45 - 0.13 * i)), 10 + i * 3, 3),
+			draw_style_box(Styles.bordered(Color.TRANSPARENT, Color(1.0, 0.55, 0.1, _beat * (0.45 - 0.13 * i)), 4 + i * 2, 3),
 				Rect2(Vector2.ZERO, size).grow(3.0 + i * 3.0))
-	draw_style_box(Styles.bordered(Color(Styles.NIGHT, 0.85), border, 8, 2), Rect2(Vector2.ZERO, size))
+	draw_style_box(_frame, Rect2(Vector2.ZERO, size))
+	if _hint > 0.0:
+		draw_style_box(Styles.bordered(Color.TRANSPARENT, Color(1.0, 0.62, 0.18, _hint), 2, 2), Rect2(Vector2.ZERO, size))
 	if _icon == null:
 		return
 	## espada deitada: gira o desenho -90° (ponta para a esquerda)
@@ -178,15 +182,16 @@ func _draw() -> void:
 	if _hint > 0.0:
 		_draw_hint()
 
+## Só o texto e a seta, sem quadro (usuário 28/12); o contorno escuro mantém legível sobre as árvores.
 func _draw_hint() -> void:
-	var fire := Color(1.0, 0.62, 0.18, _hint)
-	var box := Rect2(-HINT_ARROW - _hint_w, 3.0, _hint_w, size.y - 6.0)
-	draw_style_box(Styles.bordered(Color(Styles.NIGHT, 0.85 * _hint), fire, 8, 2), box)
 	var font := ThemeDB.fallback_font
-	var base := box.position.y + (box.size.y + font.get_ascent(HINT_FONT) - font.get_descent(HINT_FONT)) / 2.0
-	draw_string(font, Vector2(box.position.x, base), _hint_text, HORIZONTAL_ALIGNMENT_CENTER, _hint_w, HINT_FONT, Color(1.0, 0.95, 0.85, _hint))
+	var at := Vector2(-HINT_GAP - _hint_w, (size.y + font.get_ascent(HINT_FONT) - font.get_descent(HINT_FONT)) / 2.0)
+	draw_string_outline(font, at, _hint_text, HORIZONTAL_ALIGNMENT_LEFT, -1, HINT_FONT, 8, Color(0.02, 0.05, 0.1, _hint))
+	draw_string(font, at, _hint_text, HORIZONTAL_ALIGNMENT_LEFT, -1, HINT_FONT, Color(1.0, 0.95, 0.85, _hint))
 	## seta em pixels grandes, indo e vindo na direção da espada
-	var x := -HINT_ARROW + 6.0 + roundf(2.0 + 3.0 * sin(_t * 7.0))
+	var x := -HINT_GAP + 10.0 + roundf(2.0 + 3.0 * sin(_t * 7.0))
 	var y := size.y / 2.0
-	for i in 5:
-		draw_rect(Rect2(x + i * 3.0, y - (5 - i) * 3.0, 3.0, (5 - i) * 6.0), fire)
+	for grow in [2.0, 0.0]:   ## contorno escuro primeiro
+		for i in 5:
+			var r := Rect2(x + i * 3.0, y - (5 - i) * 3.0, 3.0, (5 - i) * 6.0)
+			draw_rect(r.grow(grow), Color(1.0, 0.62, 0.18, _hint) if grow == 0.0 else Color(0.02, 0.05, 0.1, _hint))

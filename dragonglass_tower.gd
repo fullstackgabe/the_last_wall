@@ -3,7 +3,7 @@ extends "res://archer_tower.gd"
 
 ## Torre de Vidro de Dragão: um mago de capuz branco (da cintura para cima, saindo do topo
 ## da torre) com as mãos levantadas e um cristal de vidro de dragão girando acima delas.
-## O cristal solta um RAIO ROXO CONSTANTE no alvo, tirando vida aos poucos (DPS); o dobro
+## O cristal solta um RAIO ROXO CONTÍNUO no alvo, que fica mais forte com o tempo (RAMP_*); o dobro
 ## no Night King (vidro de dragão mata White Walkers). O gigante quase não sente (tower_resist).
 
 var mage_path := "res://characters/dragonglass_tower/mage.png"   ## mage_black.png = versão de capuz preto
@@ -12,6 +12,14 @@ const SHOCK_DPS := 3.0     ## dano por segundo do choque
 const SHOCK_TIME := 2.5    ## s de choque depois do último toque do raio
 const DPS          := 9.0      ## dano por segundo do raio (antes: 18 a cada 2,2 s ≈ 8,2/s)
 
+## O dano (raio e choque) começa bem fraquinho e cresce enquanto o raio fica no mesmo inimigo (usuário
+## 28/12): de 10% até o dobro.
+const RAMP_FROM := 0.1
+const RAMP_TO   := 2.0
+const RAMP_TIME := 10.0    ## s até o máximo; trocar de inimigo recomeça
+
+var _locked: Node2D = null
+var _lock_t := 0.0
 var _mage: Sprite2D
 var _crystal: Sprite2D
 var _crystal_base: Vector2
@@ -30,10 +38,10 @@ func _init() -> void:
 	DAMAGE       = DPS
 	RANGE_PX     = 260.0
 	FIRE_RATE    = 0.0
-	TOWER_HEIGHT_PX = 148.0
+	TOWER_HEIGHT_PX = 135.0   ## arte sem ameias (54 px): com 148 a pedra ficava mais larga que a das outras (28/12)
 	sprite_path  = "res://characters/dragonglass_tower/body.png"   ## corpo sem ameias nem neve, com um buraco escuro no topo
 	icon_path    = "res://characters/dragonglass_tower/icon.png"
-	boss_mult    = 2.0
+	boss_mult    = 4.0    ## 2 → 4: com o chefe de 1000 de vida, só ela resolve (usuário 28/12)
 	turret_folder = ""
 	top_sprite_path = ""
 
@@ -111,6 +119,17 @@ func _make_line(w: float, c: Color) -> Line2D:
 	add_child(l)
 	return l
 
+## Fica no mesmo inimigo até ele morrer ou sair do alcance; só então escolhe outro.
+func _pick_target() -> Node2D:
+	if not is_instance_valid(_locked) or not _enemies_in_range.has(_locked):
+		_locked = super._pick_target()
+		_lock_t = 0.0
+	return _locked
+
+## 0 no começo, 1 no máximo.
+func _ramp() -> float:
+	return clampf(_lock_t / RAMP_TIME, 0.0, 1.0)
+
 func _process(delta: float) -> void:
 	_t += delta
 	_enemies_in_range = _enemies_in_range.filter(func(e): return is_instance_valid(e))
@@ -131,14 +150,15 @@ func _process(delta: float) -> void:
 		_set_shock_loop(false)
 		return
 	if not _beam.visible:
-		Sfx.play("crystal_shoot", -8.0, 0.05)   ## "Jelly Beam" (Freesound 127847, CC0) ao ligar o raio (usuário 14/12)
+		Sfx.play("crystal_shoot", -9.0, 0.05)   ## "Jelly Beam" (Freesound 127847, CC0) ao ligar o raio (usuário 14/12)
 	_set_shock_loop(true)
-	## raio constante: dano aos poucos
+	_lock_t += delta
+	var power := lerpf(RAMP_FROM, RAMP_TO, _ramp())
 	var mult := boss_mult if target is NightKing else 1.0
-	target.take_damage(DPS * mult * delta, false, target.get("crystal_resist") if target.get("crystal_resist") != null else -1.0)
+	target.take_damage(DPS * power * mult * delta, false, target.get("crystal_resist") if target.get("crystal_resist") != null else -1.0)
 	## choque: continua tirando vida um pouco depois que o raio sai (raiozinhos girando)
 	if is_instance_valid(target) and target.has_method("apply_shock"):
-		target.apply_shock(SHOCK_DPS * mult, SHOCK_TIME)
+		target.apply_shock(SHOCK_DPS * power * mult, SHOCK_TIME)
 	_update_beam(target, delta)
 
 var _shock_loop: AudioStreamPlayer = null
@@ -152,7 +172,7 @@ func _set_shock_loop(on: bool) -> void:
 		s.loop_end = int(s.get_length() * s.mix_rate)
 		_shock_loop = AudioStreamPlayer.new()
 		_shock_loop.stream = s
-		_shock_loop.volume_db = -14.0
+		_shock_loop.volume_db = -14.0 + Sfx.SFX_BOOST
 		add_child(_shock_loop)
 	if _shock_loop == null:
 		return
@@ -181,7 +201,9 @@ func _update_beam(target: Node2D, delta: float) -> void:
 		_beam_glow.points = pts
 	_beam.visible = true
 	_beam_glow.visible = true
-	_beam_glow.width = 8.0 + 3.0 * sin(_t * 30.0)
+	## engrossa junto com o dano
+	_beam.width = lerpf(1.0, 5.0, _ramp())
+	_beam_glow.width = lerpf(4.0, 16.0, _ramp()) + 3.0 * sin(_t * 30.0)
 
 
 ## Raiozinhos tremendo das duas mãos até o cristal (sempre ligados: o mago alimenta o cristal).

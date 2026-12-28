@@ -37,6 +37,8 @@ func _ready() -> void:
 	add_child(_sprite)
 	_build_collision()
 	_bar = _HpBar.new(func(): return hp / MAX_HP, -float(used.size.y) * k - 8.0)
+	_bar.color_full = Color(0.1, 0.7, 0.9)   ## azul, como o Jon e os guardiões: é do jogador (usuário 28/12)
+	_bar.low_below  = 0.3
 	add_child(_bar)
 	_set_broken(false)
 
@@ -64,7 +66,7 @@ func take_damage(amount: float) -> void:
 		return
 	hp = maxf(0.0, hp - amount)
 	if hp <= 0.0:
-		Sfx.play("barricade_break", 0.0, 0.0)
+		Sfx.play("barricade_break", -7.0, 0.0)
 		_set_broken(true)
 
 func _set_broken(broken: bool) -> void:

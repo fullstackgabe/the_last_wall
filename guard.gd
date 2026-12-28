@@ -161,7 +161,7 @@ func _on_attack_hit() -> void:
 	if is_instance_valid(_locked_target) and global_position.distance_to(_locked_target.global_position) <= MELEE_RANGE:
 		_since_combat = 0.0
 		_locked_target.take_damage(GUARD_DAMAGE, true)
-		Sfx.play("sword_hit", -14.0, 0.15)
+		Sfx.play("sword_hit", -16.0, 0.15)
 
 func take_damage(amount: float, _from_hero := false) -> void:
 	if hp <= 0.0:

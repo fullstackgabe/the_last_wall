@@ -5,7 +5,8 @@ extends Node
 
 const POOL_SIZE := 16
 const MIN_GAP := 0.05           # s mínimos entre duas vezes o mesmo som
-const MUSIC_DB := -14.0
+const SFX_BOOST := 3.0          ## todos os efeitos mais altos (usuário 28/12); vento e música à parte
+const MUSIC_DB := -18.0   ## ≈ −37 LUFS; o vento da partida fica abaixo dela (usuário 28/12)
 
 var _players: Array[AudioStreamPlayer] = []
 var _cache := {}
@@ -60,14 +61,8 @@ func _build_mute_button() -> void:
 	_mute_btn.size = Vector2(48, 48)
 	_mute_btn.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT, Control.PRESET_MODE_KEEP_SIZE, 12)
 	_mute_btn.tooltip_text = "Som ligado/desligado (M)"
-	var sb := StyleBoxFlat.new()
-	sb.bg_color = Color(0, 0, 0, 0.6)
-	sb.set_corner_radius_all(24)
-	_mute_btn.add_theme_stylebox_override("normal", sb)
-	var sbh := sb.duplicate() as StyleBoxFlat
-	sbh.bg_color = Color(0, 0, 0, 0.75)
-	_mute_btn.add_theme_stylebox_override("hover", sbh)
-	_mute_btn.add_theme_stylebox_override("pressed", sbh)
+	for st in ["normal", "hover", "pressed"]:
+		_mute_btn.add_theme_stylebox_override(st, Styles.ice_box("ice_panel" if st == "normal" else "ice_panel_hover"))
 	_mute_btn.draw.connect(draw_speaker.bind(_mute_btn))
 	mute_changed.connect(_mute_btn.queue_redraw)
 	_mute_btn.pressed.connect(toggle_mute)
@@ -99,7 +94,7 @@ func toggle_mute() -> void:
 ## Alto-falante desenhado em código (sem depender de fonte com emoji); mudo = X vermelho.
 func draw_speaker(btn: Button) -> void:
 	var c := Vector2(24, 24)
-	var col := Color(1, 0.95, 0.8)
+	var col := Styles.SNOW
 	btn.draw_rect(Rect2(c + Vector2(-13, -5), Vector2(7, 10)), col)
 	btn.draw_colored_polygon(PackedVector2Array([c + Vector2(-6, -5), c + Vector2(2, -12), c + Vector2(2, 12), c + Vector2(-6, 5)]), col)
 	if muted:
@@ -121,10 +116,14 @@ func play(name: String, volume_db := 0.0, pitch_jitter := 0.06) -> void:
 	if now - float(_last.get(name, -1.0)) < MIN_GAP:
 		return
 	_last[name] = now
+	for i in POOL_SIZE:   ## pula quem ainda toca, para não cortar um grito longo
+		if not _players[_next].playing:
+			break
+		_next = (_next + 1) % POOL_SIZE
 	var p := _players[_next]
 	_next = (_next + 1) % POOL_SIZE
 	p.stream = _stream(name)
-	p.volume_db = volume_db
+	p.volume_db = minf(volume_db + SFX_BOOST, 0.0)   ## teto 0: acima disso o som distorce
 	p.pitch_scale = 1.0 + randf_range(-pitch_jitter, pitch_jitter)
 	p.play()
 
@@ -144,8 +143,8 @@ func stop_music() -> void:
 	_music.stop()
 
 ## Vento da partida; `frost_wind.gd` manda a força da rajada (0 a 1).
-const WIND_GUST_DB := -17.0
-const WIND_CALM_DB := -30.0
+const WIND_GUST_DB := -27.0
+const WIND_CALM_DB := -40.0
 var _wind: AudioStreamPlayer
 
 func play_wind() -> void:

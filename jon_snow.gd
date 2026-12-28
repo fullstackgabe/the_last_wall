@@ -335,7 +335,7 @@ func _on_attack_hit() -> void:
 		var was_giant := _locked_target is Giant
 		_locked_target.take_damage(dmg, true)
 		## aço batendo; com o poder ativo, golpe com chama (usuário 14/12)
-		Sfx.play("sword_hit", -6.0, 0.08)   ## swoosh (Freesound 263595, CC0), com ou sem fogo
+		Sfx.play("sword_hit", -8.0, 0.08)   ## swoosh (Freesound 263595, CC0), com ou sem fogo
 		## carrega a espada de fogo: cada golpe do Jon soma 1; matar um gigante enche tudo
 		var killed: bool = not is_instance_valid(_locked_target) or _locked_target.hp <= 0.0
 		hit_landed.emit(30 if (was_giant and killed) else 1)
@@ -375,7 +375,7 @@ func _start_fire_loop() -> void:
 	s.loop_end = int(s.get_length() * s.mix_rate)
 	_fire_loop = AudioStreamPlayer.new()
 	_fire_loop.stream = s
-	_fire_loop.volume_db = -10.0
+	_fire_loop.volume_db = -10.0 + Sfx.SFX_BOOST
 	add_child(_fire_loop)
 	_fire_loop.play()
 
@@ -384,7 +384,7 @@ func take_damage(amount: float, _from_hero := false) -> void:
 	_since_combat = 0.0
 	queue_redraw()
 	if hp <= 0.0:
-		Sfx.play("jon_die", -2.0, 0.0)   ## "Male Death Sound" (Freesound 554443, CC0), escolha do usuário 15/12
+		Sfx.play("jon_die", -5.0, 0.0)   ## "Male Death Sound" (Freesound 554443, CC0), escolha do usuário 15/12
 		queue_free()
 
 # ---------------------------------------------------------------------------

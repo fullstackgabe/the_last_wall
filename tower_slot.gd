@@ -4,12 +4,14 @@ extends Area2D
 const TILE_SIZE  := 40
 const PAD_STONE    := Color(0.56, 0.57, 0.6)
 const PAD_STONE_DK := Color(0.36, 0.37, 0.41)
-const PAD_HOV_RING := Color(1.0, 0.85, 0.30)
+## mouse em cima: cores do botão de gelo (`tools/ice_button.py`)
+const PAD_HOV_RING := Color("e2f5ff")
+const PAD_HOV      := Color("8cc3dd")
 
 var cell: Vector2i = Vector2i(-1, -1)
 var tower: Node2D  = null   ## null = free
 var _hovered: bool = false
-var _ground: Node2D        ## círculo de pedra e sombra: no chão, embaixo de quem passa
+var _ground: Node2D        ## círculo de pedra: no chão, embaixo de quem passa
 
 signal pad_clicked(pad)
 
@@ -57,13 +59,12 @@ func remove_tower() -> Node2D:
 	return t
 
 func _draw_ground() -> void:
-	## Plataforma redonda de pedra (estilo Kingdom Rush); dourada no hover.
+	## Plataforma redonda de pedra (estilo Kingdom Rush); azul-gelo no hover.
 	if tower != null:
-		_ground.draw_circle(Vector2(0, 6), 17.0, Color(0, 0, 0, 0.25))   # sombra da torre
-		return
+		return   ## sem sombra embaixo da torre (usuário 28/12)
 	_ground.draw_circle(Vector2(0, 3), 19.0, Color(0, 0, 0, 0.3))      # sombra
 	_ground.draw_circle(Vector2.ZERO, 18.0, PAD_STONE_DK)
-	_ground.draw_circle(Vector2.ZERO, 14.5, PAD_STONE)
+	_ground.draw_circle(Vector2.ZERO, 14.5, PAD_HOV if _hovered else PAD_STONE)
 	_ground.draw_arc(Vector2.ZERO, 18.0, 0.0, TAU, 32, PAD_HOV_RING if _hovered else PAD_STONE_DK.darkened(0.4), 2.0)
 
 func _on_mouse_entered() -> void:

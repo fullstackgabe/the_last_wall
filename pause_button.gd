@@ -17,13 +17,11 @@ func _ready() -> void:
 	_btn.set_anchors_preset(Control.PRESET_CENTER_RIGHT)
 	_btn.offset_left = -60.0; _btn.offset_right = -12.0
 	_btn.offset_top = 6.0;  _btn.offset_bottom = 54.0
-	var over := Styles.flat(Color(0, 0, 0, 0.75), 24, 0)
-	_btn.add_theme_stylebox_override("normal", Styles.flat(Color(0, 0, 0, 0.6), 24, 0))
-	_btn.add_theme_stylebox_override("hover", over)
-	_btn.add_theme_stylebox_override("pressed", over)
+	for st in ["normal", "hover", "pressed"]:
+		_btn.add_theme_stylebox_override(st, Styles.ice_box("ice_panel" if st == "normal" else "ice_panel_hover"))
 	_btn.draw.connect(func() -> void:
 		for x in [15, 27]:
-			_btn.draw_rect(Rect2(x, 13, 6, 22), Color(1, 0.95, 0.8)))
+			_btn.draw_rect(Rect2(x, 13, 6, 22), Styles.SNOW))
 	_btn.pressed.connect(_open.bind(false))
 	add_child(_btn)
 	Sfx.place_button(true)
@@ -56,42 +54,34 @@ func _open(by_keys: bool) -> void:
 		return
 	get_tree().paused = true
 	_modal = ColorRect.new()
-	_modal.color = Color(0, 0, 0, 0.65)
+	_modal.color = Color(0, 0, 0, 0.85)
 	_modal.set_anchors_preset(Control.PRESET_FULL_RECT)
 	add_child(_modal)
-	var box := Panel.new()
+	## Mesmo visual das telas de início e fim (`main._overlay`): título solto e botões de gelo.
+	var box := Control.new()
 	box.set_anchors_preset(Control.PRESET_CENTER)
-	box.offset_left = -190.0; box.offset_right = 190.0
-	box.offset_top = -135.0;  box.offset_bottom = 135.0
-	box.add_theme_stylebox_override("panel", Styles.bordered(Styles.NIGHT, Styles.GOLD, 10, 3))
 	_modal.add_child(box)
 	var title := Label.new()
 	title.text = "JOGO PAUSADO"
-	title.position = Vector2(0, 28)
-	title.size = Vector2(380, 0)
+	title.position = Vector2(-640, -110)
+	title.size = Vector2(1280, 80)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_size_override("font_size", 32)
+	title.add_theme_font_size_override("font_size", 56)
 	title.add_theme_color_override("font_color", Styles.SNOW)
 	box.add_child(title)
-	_stay = _button(box, "Continuar o jogo", 100, Color(0.16, 0.27, 0.42), _close)
-	var leave := _button(box, "Sair para o menu", 174, Color(0.6, 0.15, 0.1), _leave)
+	_stay = _button(box, "Continuar o jogo", -10, _close)
+	var leave := _button(box, "Sair para o menu", 66, _leave, true)
 	for side in [SIDE_TOP, SIDE_BOTTOM]:
 		_stay.set_focus_neighbor(side, _stay.get_path_to(leave))
 		leave.set_focus_neighbor(side, leave.get_path_to(_stay))
 	if by_keys:
 		_stay.grab_focus()
 
-func _button(parent: Node, text: String, y: float, color: Color, action: Callable) -> Button:
+func _button(parent: Node, text: String, y: float, action: Callable, dark := false) -> Button:
 	var b := Button.new()
 	b.text = text
-	b.position = Vector2(50, y)
-	b.size = Vector2(280, 58)
-	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
-	b.add_theme_font_size_override("font_size", 22)
-	b.add_theme_stylebox_override("normal", Styles.flat(color, 6))
-	b.add_theme_stylebox_override("hover", Styles.flat(color.lightened(0.15), 6))
-	b.add_theme_stylebox_override("pressed", Styles.flat(color.darkened(0.2), 6))
-	b.add_theme_stylebox_override("focus", Styles.bordered(Color.TRANSPARENT, Color.WHITE, 6, 3))
+	b.position = Vector2(-Styles.ICE_BUTTON.x / 2.0, y)
+	Styles.ice_button(b, 22, dark)
 	b.pressed.connect(action)
 	parent.add_child(b)
 	return b

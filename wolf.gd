@@ -5,14 +5,15 @@ extends "res://enemy_base.gd"
 
 func _setup() -> void:
 	die_sound = "wolf_die"   ## "Dog death cry" (Freesound 724927, CC0), escolha do usuário 14/12
-	max_hp       = 80.0   ## 44 → 65 → 80 (uma torre de fogovivo sozinha segurava a onda)
-	hp           = 80.0
+	max_hp       = 55.0   ## 80 → 55: um Fogo Grego perto do portão segura a onda sozinho (usuário 28/12)
+	hp           = 55.0
 	melee_damage = 7.0
 	attack_frame_time = 0.08   ## 8 quadros → mordida em ~0,65 s (antes 2,2 s: "mordida muito lenta")
 	attack_hit_frame  = 3
 	move_speed   = 90.0   ## 72 → 90 (pedido do usuário: mais rápido)
+	min_gap      = 50.0   ## não andam um em cima do outro (usuário 28/12)
 	lives_damage = 1
-	gold_reward  = 4      ## 50 lobos × 4 = 200
+	gold_reward  = 8      ## 50 lobos × 8 = 400 (usuário 28/12)
 	char_folder  = "wolf"
-	fire_weakness = 2.4   ## acerto direto da bola mata: (12 explosão + 6/s × 4 s queimadura) × 2,4 ≈ 86 ≥ 80 de vida; só pisar no fogo depois (≈ 58) não mata
-	sprite_px    = 58.8    ## 70% do PNG (usuário 23/12: personagens menores)
+	fire_weakness = 2.4   ## acerto direto (≈ 86) ou só pisar no fogo (≈ 58) matam: 55 de vida
+	sprite_px    = 80.0    ## 58,8 → 80 (usuário 28/12: "tá muito pequeno")

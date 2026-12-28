@@ -5,7 +5,7 @@ const _Projectile = preload("res://projectile.gd")
 
 ## Valores da torre — variáveis para as subclasses (ex.: DragonglassTower) trocarem no _init().
 var tower_type: String = "archer"
-var DAMAGE:    float = 9.0
+var DAMAGE:    float = 20.0   ## 9 → 20: 2 flechas por esqueleto, segura a onda 1 com o Jon (usuário 28/12)
 var RANGE_PX:  float = 300.0
 var FIRE_RATE: float = 1.1
 var TOWER_HEIGHT_PX: float = 148.0   ## altura da torre desenhada, no mundo (arte de 57 px a 2,6×; quase a altura da Muralha)
@@ -15,7 +15,7 @@ var proj_texture:    String = "res://projectiles/arrow.png"
 var proj_angle:      float  = 0.75 * PI   ## para onde a ponta aponta no PNG (flecha: diagonal para baixo-esquerda)
 var proj_speed:      float  = 480.0
 var proj_px:         float  = 34.0
-var boss_mult:       float  = 0.15        ## flecha comum quase não fere o Night King (30%); o vidro de dragão usa 2,0
+var boss_mult:       float  = 0.18        ## no Rei do Gelo: 20 × 0,18 = 3,6 por flecha, o mesmo de quando eram 9 × 0,4 (28/12); as outras torres definem o seu
 ## Balista que gira para o alvo (8 PNGs <dir>.png na pasta). "" = torre sem balista.
 var turret_folder:   String  = "res://characters/archer_tower/ballista/"
 var turret_scale:    float   = 0.8                  ## em relação à escala da torre
@@ -173,7 +173,7 @@ func _shoot(target: Node2D) -> void:
 		proj.global_position = global_position + Vector2(0, 12.0 - TOWER_HEIGHT_PX + ARROW_TOP_DY)
 	var dmg := DAMAGE * (boss_mult if target is NightKing else 1.0)
 	proj.setup(target, dmg, proj_speed)
-	Sfx.play("arrow_shoot", -8.0)   ## som de torre de volta (usuário 14/12)
+	Sfx.play("arrow_shoot", -15.0)   ## som de torre de volta (usuário 14/12)
 
 # ---------------------------------------------------------------------------
 

@@ -20,8 +20,8 @@ var _guards: Array = [null, null, null]
 var _wait: Array = [0.0, 0.0, 0.0]
 var _started := false
 var _choosing := false
-var _up := false               ## formação virada para cima (senão, de lado)
-var _orders := 0
+var _dir := Vector2.ZERO       ## para onde a formação olha; gira a cada ordem
+var _side := Vector2.ZERO      ## lado de onde os esqueletos vêm na última ordem (ZERO = nenhuma ainda)
 var aim := Vector2.ZERO        ## onde o mouse está (tower_menu.gd)
 var _t := 0.0
 var _ground: Node2D            ## alcance e marca do posto: no chão, embaixo dos bonecos
@@ -49,6 +49,7 @@ func _process(delta: float) -> void:
 	if not _started:
 		_started = true
 		rally = clamp_rally(_nearest_road(global_position))
+		_dir = _enemy_side(rally)
 	for i in GUARDS.size():
 		if is_instance_valid(_guards[i]) and _guards[i].is_up():
 			continue
@@ -66,7 +67,7 @@ func _spawn(i: int) -> void:
 	_map().add_child(g)
 	g.died.connect(func(): _wait[i] = RESPAWN)
 	_guards[i] = g
-	g.go_to(formation(rally)[i], rally, facing(rally))
+	g.go_to(formation(rally)[i], rally, _dir)
 
 ## Vendida ou destruída pelo dragão: os guardiões somem junto.
 func _exit_tree() -> void:
@@ -77,25 +78,44 @@ func _exit_tree() -> void:
 # ---------------------------------------------------------------------------
 # Posto
 
-## Cada clique alterna: 1º de lado, 2º para cima, 3º de lado…
+## De onde os esqueletos vêm na estrada: posto na esquerda olha para a direita, e o contrário.
+func _enemy_side(at: Vector2) -> Vector2:
+	return Vector2.RIGHT if at.x < 800.0 else Vector2.LEFT
+
+## A 1ª ordem (ou a que troca de lado do mapa) vira a formação para os esqueletos; as seguintes giram
+## no sentido horário: cima → direita → baixo → esquerda (usuário 28/12).
 func set_rally(p: Vector2) -> void:
 	rally = clamp_rally(p)
 	aim = rally
-	_orders += 1
-	_up = _orders % 2 == 0
+	var side := _enemy_side(rally)
+	_dir = Vector2(-_dir.y, _dir.x) if side == _side else side
+	_side = side
 	var spots := formation(rally)
 	for i in GUARDS.size():
 		if is_instance_valid(_guards[i]) and _guards[i].is_up():
-			_guards[i].go_to(spots[i], rally, facing(rally))
+			_guards[i].go_to(spots[i], rally, _dir)
 
-## Ponto permitido mais perto do clique: dentro do alcance e do lado de dentro da muralha.
+## Pode mandar os guardiões para cá? Dentro do alcance, do lado de dentro da muralha e fora de torre ou slot.
+func can_rally(p: Vector2) -> bool:
+	if p.distance_to(global_position) > RANGE_PX or p.y < MIN_Y or p.y > MAX_Y:
+		return false
+	for pad in _map().get_pads():
+		if p.distance_to(pad.global_position) <= 20.0 or (pad.tower != null and pad.tower.hit_test(p)):
+			return false
+	return true
+
+## O mouse está num lugar proibido (o X é desenhado pelo tower_menu.gd, por cima das torres).
+func aim_blocked() -> bool:
+	return not aim.is_equal_approx(rally) and not can_rally(aim)
+
+## Ponto permitido mais perto: dentro do alcance e do lado de dentro da muralha.
 func clamp_rally(p: Vector2) -> Vector2:
 	p = global_position + (p - global_position).limit_length(RANGE_PX)
 	p.y = clampf(p.y, MIN_Y, MAX_Y)
 	return p
 
 func formation(at: Vector2) -> Array:
-	var f := facing(at)
+	var f := _dir
 	var s := f.orthogonal()
 	return [at + f * FRONT, at - f * BACK + s * SIDE, at - f * BACK - s * SIDE].map(
 		func(p): return Vector2(p.x, maxf(p.y, MIN_Y - 10.0)))
@@ -118,12 +138,6 @@ func _road(p: Vector2) -> Array:
 func _nearest_road(p: Vector2) -> Vector2:
 	return _road(p)[0]
 
-## Para onde a formação olha: de lado (para o portão, de onde o inimigo vem) ou para cima.
-func facing(at: Vector2) -> Vector2:
-	if _up:
-		return Vector2.UP
-	return Vector2.RIGHT if at.x < 800.0 else Vector2.LEFT
-
 # ---------------------------------------------------------------------------
 # Escolha do posto (ligada pelo menu da torre)
 
@@ -137,9 +151,11 @@ func _draw_ground() -> void:
 		return
 	_ground.draw_circle(Vector2.ZERO, RANGE_PX, Color(BLUE, 0.10))
 	_ground.draw_arc(Vector2.ZERO, RANGE_PX, 0.0, TAU, 96, Color(BLUE, 0.75), 3.0)
+	if aim_blocked():
+		return
 	## uma bolinha só, no centro de onde eles vão ficar
 	var a := 0.8 + 0.2 * sin(_t * 6.0)
-	_ground.draw_set_transform(clamp_rally(aim) - global_position, 0.0, Vector2(1.0, 0.55))
+	_ground.draw_set_transform(aim - global_position, 0.0, Vector2(1.0, 0.55))
 	_ground.draw_circle(Vector2.ZERO, 26.0, Color(BLUE, a * 0.4))
 	_ground.draw_arc(Vector2.ZERO, 26.0, 0.0, TAU, 32, Color(0.85, 0.96, 1.0, a), 4.0)
 	_ground.draw_set_transform(Vector2.ZERO)

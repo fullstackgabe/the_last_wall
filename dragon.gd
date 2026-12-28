@@ -1,8 +1,8 @@
 class_name IceDragon
 extends Node2D
 
-## Dragão de gelo da onda final: cruza o mapa da esquerda para a direita, congela e
-## destrói até 2 torres no caminho e vai embora. Não é alvo de nada. Ao sair, `gone`.
+## Dragão de gelo, entre os lobos e os gigantes: cruza o mapa da esquerda para a direita, congela e
+## destrói todas as torres no caminho e vai embora. Não é alvo de nada. Ao sair, `gone`.
 
 signal gone
 
@@ -12,7 +12,7 @@ const SPEED       := 260.0          ## px/s
 const FLY_Y       := 400.0          ## altura do voo (em cima da Muralha)
 const SCALE       := 2.1            ## dragão de 199 px → ~420 px no mundo
 const MOUTH       := Vector2(77, 22) ## boca relativa ao centro do PNG de 256 px
-const TARGETS     := 2
+const TARGETS     := 8       ## todos os slots: não sobra torre (usuário 28/12)
 const BREATH_TIME := 1.2
 const BREATH_REACH := 230.0   ## para a essa distância (em x) antes da torre: o jato fica longo e na diagonal
 
@@ -114,7 +114,7 @@ func _tick_burn(delta: float) -> void:
 		if pad.tower == tower:
 			pad.remove_tower()
 		tower.queue_free()
-		Sfx.play("ice_crack", -4.0, 0.05)   ## torre congelada quebrando   ## Freesound CC0, escolha do usuário 15/12
+		Sfx.play("ice_crack", -16.0, 0.05)   ## torre congelada quebrando   ## Freesound CC0, escolha do usuário 15/12
 		if _ice_fx and is_instance_valid(_ice_fx):
 			_ice_fx.shatter()   ## os cristais trincam e estouram
 			_ice_fx = null

@@ -249,20 +249,24 @@ func _add_ui() -> void:
 		GameState.reset()
 		get_tree().change_scene_to_file("res://main.tscn"))
 	ui.add_child(play)
-	var how := _button("Como jogar", 396)
+	var how := _button("Como jogar", 396, true)
 	how.pressed.connect(func():
 		_help.visible = true)
 	ui.add_child(how)
 	## sem foco automático (usuário 14/12): o botão só acende ao tocar/clicar
 
 	ui.add_child(_help)
+	## o texto fica no meio da tela: título e botões somem enquanto a ajuda está aberta
+	_help.visibility_changed.connect(func():
+		for c in [title, sub, play, how]:
+			c.visible = not _help.visible)
 
-func _button(text: String, y: float) -> Button:
+func _button(text: String, y: float, dark := false) -> Button:
 	var b := Button.new()
 	b.text = text
 	b.focus_mode = Control.FOCUS_NONE   ## sem contorno de foco depois do clique
 	b.position = Vector2((1280 - Styles.ICE_BUTTON.x) / 2.0, y)
-	Styles.ice_button(b)
+	Styles.ice_button(b, 22, dark)
 	return b
 
 func _build_help() -> Control:
@@ -272,21 +276,48 @@ func _build_help() -> Control:
 	var shade := ColorRect.new()   ## primeiro filho: `fit_canvas` estica até as bordas
 	shade.color = Color(0, 0, 0, 0.8)
 	dim.add_child(shade)
-	var txt := Label.new()
-	txt.text = "Toque nos círculos de pedra para construir torres.\n" \
-		+ "Toque no mapa para mover o herói até lá.\n" \
-		+ "Os golpes do herói carregam a espada de fogo (canto de cima):\n" \
-		+ "toque nela para acender ou apagar quando quiser.\n\n" \
-		+ "Não deixe os inimigos atravessarem o castelo."
-	txt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	txt.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	txt.size = Vector2(1280, 420)
-	txt.position = Vector2(0, 100)
-	txt.add_theme_font_size_override("font_size", 24)
-	txt.add_theme_color_override("font_color", Styles.SNOW)
-	dim.add_child(txt)
-	var back := _button("Voltar", 552)
-	back.pressed.connect(func():
-		dim.visible = false)
-	dim.add_child(back)
+	## uma dica por bloco, todas com o mesmo espaço entre elas (usuário 28/12)
+	var tips := VBoxContainer.new()
+	tips.size = Vector2(1280, 720)   ## no meio exato da tela
+	tips.alignment = BoxContainer.ALIGNMENT_CENTER
+	tips.add_theme_constant_override("separation", 26)
+	tips.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	for tip in ["Construa torres nos círculos de pedra.",
+			"Toque no mapa para mover o herói.",
+			"Cada golpe do herói carrega a espada de fogo.\nToque nela para acender ou apagar.",
+			"Cada inimigo que passa pelo castelo tira vidas."]:
+		var txt := Label.new()
+		txt.text = tip
+		txt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+		txt.add_theme_font_size_override("font_size", 24)
+		txt.add_theme_color_override("font_color", Styles.SNOW)
+		tips.add_child(txt)
+	dim.add_child(tips)
+	dim.add_child(_back_arrow(func(): dim.visible = false))
 	return dim
+
+## Setinha de voltar sem moldura, igual à do Hordas do Deserto, em azul (usuário 28/12). A área de toque
+## (64×64) é maior que o desenho; Esc faz o mesmo.
+func _back_arrow(on_pressed: Callable) -> Button:
+	const BLUE := Color("8cc3dd")
+	var btn := Button.new()
+	btn.size = Vector2(64, 64)
+	btn.position = Vector2(70, 24)
+	btn.focus_mode = Control.FOCUS_NONE
+	btn.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND
+	for state in ["normal", "hover", "pressed"]:
+		btn.add_theme_stylebox_override(state, StyleBoxEmpty.new())
+	var arrow := Polygon2D.new()
+	arrow.polygon = PackedVector2Array([
+		Vector2(20, 32), Vector2(32, 21), Vector2(32, 29), Vector2(46, 29),
+		Vector2(46, 35), Vector2(32, 35), Vector2(32, 43)])
+	arrow.color = BLUE
+	btn.add_child(arrow)
+	btn.mouse_entered.connect(func() -> void: arrow.color = BLUE.lightened(0.5))
+	btn.mouse_exited.connect(func() -> void: arrow.color = BLUE)
+	btn.pressed.connect(on_pressed)
+	return btn
+
+func _unhandled_input(event: InputEvent) -> void:
+	if _help.visible and event.is_action_pressed("ui_cancel"):
+		_help.visible = false

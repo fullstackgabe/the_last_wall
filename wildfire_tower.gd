@@ -12,9 +12,10 @@ const _SoftFire = preload("res://soft_fire.gd")
 func _init() -> void:
 	tower_type   = "wildfire"
 	DAMAGE       = 12.0      ## na explosão, em todos no raio
-	RANGE_PX     = 320.0
+	RANGE_PX     = 240.0     ## 320 → 240 ("tá muito grande", usuário 28/12)
 	FIRE_RATE    = 3.6   ## 2.4 → 3.6 s entre bolas (usuário: "tem que demorar mais pra jogar a bomba")
-	boss_mult    = 0.15  ## fere pouco o Night King (ninguém é imune; o vidro de dragão é que mata)
+	TOWER_HEIGHT_PX = 158.5   ## arte de 61 px na mesma escala da de flecha (2,6×): pedra da mesma largura (28/12)
+	boss_mult    = 0.4   ## 40% do dano no Rei do Gelo (era 15%, usuário 28/12)
 	sprite_path  = "res://characters/wildfire_tower/body.png"   ## corpo da de flecha, sem neve e chamuscado no alto
 	top_sprite_path = ""      ## sem braseiro: o topo é uma chama verde viva (partículas, _build_flame)
 	turret_folder = ""

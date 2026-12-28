@@ -115,6 +115,8 @@ func _ready() -> void:
 	add_child(area)
 
 	_setup()
+	if spawn_cry:
+		Sfx.play(spawn_cry, -8.0, 0.03)
 
 	_anim = _SpriteAnimator.new()
 	add_child(_anim)
@@ -183,12 +185,29 @@ func _process(delta: float) -> void:
 
 	if _follower.is_finished():
 		return
-	var move: Vector2 = _follower.advance(delta * _slow_mult, self)
+	var move: Vector2 = _follower.advance(delta * _slow_mult * (0.4 if _too_close() else 1.0), self)
 	velocity = move / maxf(delta, 0.0001)
-	if move.length() > 0.5:
+	if move != Vector2.ZERO:   ## sem mínimo por quadro: a 120 fps o esqueleto anda 0,41 px e ficava virado para a última luta (28/12)
 		_anim.set_dir(_vec_to_dir(move.normalized()))
 	_anim.play()
 	_anim.tick(delta)
+
+var min_gap := 0.0   ## px até o da frente na mesma estrada; 0 = não liga (só o lobo usa)
+
+## Colado em quem vai à frente na mesma estrada: anda mais devagar até abrir espaço.
+## Quem está lutando não conta, senão a fila inteira parava atrás dele.
+func _too_close() -> bool:
+	if min_gap <= 0.0:
+		return false
+	var mine := get_remaining()
+	for e in get_tree().get_nodes_in_group("enemies"):
+		if e == self or e.min_gap <= 0.0 or is_instance_valid(e._engaged_hero) \
+				or not is_same(e._follower._path, _follower._path):
+			continue
+		var ahead: float = mine - e.get_remaining()
+		if ahead < min_gap and (ahead > 0.0 or (ahead == 0.0 and e.get_instance_id() < get_instance_id())):
+			return true
+	return false
 
 func _find_free_hero() -> Node2D:
 	for hero in get_tree().get_nodes_in_group("heroes"):
@@ -212,6 +231,7 @@ func _find_blocking_barricade() -> Node2D:
 			return b
 	return null
 
+var hero_mult := 1.0        ## dano extra no Jon e nos guardiões (Rei do Gelo)
 var barricade_mult := 1.0   ## dano extra na barricada (o Night King quebra mais rápido)
 
 func _on_attack_hit() -> void:
@@ -219,11 +239,13 @@ func _on_attack_hit() -> void:
 		var dmg := melee_damage
 		if _engaged_hero.is_in_group("barricades"):
 			dmg *= barricade_mult
-			Sfx.play("barricade_hit", -6.0)
-		elif _engaged_hero is JonSnow and not _engaged_hero is Guard:
-			Sfx.play("jon_hurt", -6.0)   ## o Jon levando golpe (usuário 14/12)
+			Sfx.play("barricade_hit", -10.0)
 		else:
-			Sfx.play("melee_hit", -8.0)
+			dmg *= hero_mult
+			if _engaged_hero is JonSnow and not _engaged_hero is Guard:
+				Sfx.play("jon_hurt", -15.0)   ## o Jon levando golpe (usuário 14/12)
+			else:
+				Sfx.play("melee_hit", -9.0)
 		_engaged_hero.take_damage(dmg)
 
 ## tower_resist: multiplica o dano de torres/projéteis/queimadura (o gigante é quase imune);
@@ -233,6 +255,8 @@ var crystal_resist := 1.0
 var hero_resist := 1.0      ## dano do golpe do Jon (o Night King é imune: só o raio do vidro de dragão o mata)   ## dano do raio do vidro de dragão (gigante sente mais que das outras torres)
 
 var bone_death := false   ## true = desmonta em ossos ao morrer (bone_collapse.gd)
+var spawn_cry := ""   ## grito ao aparecer (gigante e chefe, usuário 28/12)
+var death_cry := ""   ## grito ao morrer, junto com o die_sound
 var die_sound := "enemy_die"   ## esqueleto: pescoço quebrando (Freesound 144159); lobo: "wolf_die"
 
 func take_damage(amount: float, from_hero := false, resist := -1.0) -> void:
@@ -245,7 +269,9 @@ func take_damage(amount: float, from_hero := false, resist := -1.0) -> void:
 	hp -= amount
 	queue_redraw()
 	if hp <= 0.0:
-		Sfx.play(die_sound, -6.0, 0.1)
+		Sfx.play(die_sound, -14.0, 0.1)
+		if death_cry:
+			Sfx.play(death_cry, -10.0, 0.03)
 		if bone_death and _anim and _anim._sprite and get_parent():
 			## morreu no meio do golpe: usa o 1º quadro do andar, senão o risco da arma cai junto com os ossos
 			if _anim._attacking:
