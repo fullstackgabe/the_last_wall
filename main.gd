@@ -164,7 +164,7 @@ func _on_tower_chosen(tower_type: String, pad) -> void:
 	var script = TOWER_SCRIPTS.get(tower_type)
 	if script and not _tower_menu.already_built(tower_type, pad) and GameState.spend_gold(_tower_menu.get_cost(tower_type)):
 		pad.place_tower(script.new())
-		Sfx.play("build", -16.3)   ## batida (usuário 28/12)
+		Sfx.play("build", -6.8)   ## pedra pesada (usuário 28/12)
 
 func _on_state_changed(new_state: GameState.State) -> void:
 	if new_state == GameState.State.GAME_OVER:
