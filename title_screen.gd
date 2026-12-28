@@ -249,7 +249,7 @@ func _add_ui() -> void:
 		GameState.reset()
 		get_tree().change_scene_to_file("res://main.tscn"))
 	ui.add_child(play)
-	var how := _button("Como jogar", 396, true)
+	var how := _button("Tutorial", 396, true)
 	how.pressed.connect(func():
 		_help.visible = true)
 	ui.add_child(how)
@@ -283,8 +283,8 @@ func _build_help() -> Control:
 	tips.add_theme_constant_override("separation", 26)
 	tips.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	for tip in ["Construa torres nos círculos de pedra.",
-			"Toque no mapa para mover o herói.",
-			"Cada golpe do herói carrega a espada de fogo.\nToque nela para acender ou apagar.",
+			Styles.tap_word() + " no mapa para mover o herói.",
+			"Cada golpe com a espada apagada junta fogo.\n" + Styles.tap_word() + " nela para acender ou apagar.",
 			"Cada inimigo que passa pelo castelo tira vidas."]:
 		var txt := Label.new()
 		txt.text = tip

@@ -232,6 +232,7 @@ func _find_blocking_barricade() -> Node2D:
 	return null
 
 var hero_mult := 1.0        ## dano extra no Jon e nos guardiões (Rei do Gelo)
+var guard_mult := 1.0       ## dano extra só nos guardiões (gigante)
 var barricade_mult := 1.0   ## dano extra na barricada (o Night King quebra mais rápido)
 
 func _on_attack_hit() -> void:
@@ -245,6 +246,8 @@ func _on_attack_hit() -> void:
 			if _engaged_hero is JonSnow and not _engaged_hero is Guard:
 				Sfx.play("jon_hurt", -15.0)   ## o Jon levando golpe (usuário 14/12)
 			else:
+				if _engaged_hero is Guard:
+					dmg *= guard_mult
 				Sfx.play("melee_hit", -9.0)
 		_engaged_hero.take_damage(dmg)
 
@@ -254,6 +257,7 @@ var tower_resist := 1.0
 var crystal_resist := 1.0
 var hero_resist := 1.0      ## dano do golpe do Jon (o Night King é imune: só o raio do vidro de dragão o mata)   ## dano do raio do vidro de dragão (gigante sente mais que das outras torres)
 
+var fall_scene: GDScript = null   ## animação própria de morte em vez de desmontar (giant_fall.gd, boss_fall.gd)
 var bone_death := false   ## true = desmonta em ossos ao morrer (bone_collapse.gd)
 var spawn_cry := ""   ## grito ao aparecer (gigante e chefe, usuário 28/12)
 var death_cry := ""   ## grito ao morrer, junto com o die_sound
@@ -269,20 +273,24 @@ func take_damage(amount: float, from_hero := false, resist := -1.0) -> void:
 	hp -= amount
 	queue_redraw()
 	if hp <= 0.0:
-		Sfx.play(die_sound, -14.0, 0.1)
+		if die_sound:
+			Sfx.play(die_sound, -14.0, 0.1)
 		if death_cry:
-			Sfx.play(death_cry, -10.0, 0.03)
-		if bone_death and _anim and _anim._sprite and get_parent():
+			Sfx.play(death_cry, -10.0, 0.0)   ## sem variar o tom: a queda do gigante segue o tempo do som
+		if (bone_death or fall_scene) and _anim and _anim._sprite and get_parent():
 			## morreu no meio do golpe: usa o 1º quadro do andar, senão o risco da arma cai junto com os ossos
 			if _anim._attacking:
 				_anim._frame = 0
 				_anim.play(false)
 				_anim._update_frame()
-			var fx := preload("res://bone_collapse.gd").new()
+			var fx: Node2D = (fall_scene if fall_scene else preload("res://bone_collapse.gd")).new()
 			fx.global_position = global_position
 			get_parent().add_child(fx)
 			fx.global_position = global_position
-			fx.setup(_anim._sprite)
+			if fall_scene:
+				fx.setup(_anim._sprite, _anim._dir)
+			else:
+				fx.setup(_anim._sprite)
 		died.emit(self, gold_reward)
 		queue_free()
 

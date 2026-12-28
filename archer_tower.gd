@@ -5,9 +5,9 @@ const _Projectile = preload("res://projectile.gd")
 
 ## Valores da torre — variáveis para as subclasses (ex.: DragonglassTower) trocarem no _init().
 var tower_type: String = "archer"
-var DAMAGE:    float = 20.0   ## 9 → 20: 2 flechas por esqueleto, segura a onda 1 com o Jon (usuário 28/12)
+var DAMAGE:    float = 15.0   ## igual ao golpe do Jon: 3 flechas por esqueleto (usuário 28/12)
 var RANGE_PX:  float = 300.0
-var FIRE_RATE: float = 1.1
+var FIRE_RATE: float = 1.1   ## 0,75 ficou "muito rápido" (usuário 28/12)
 var TOWER_HEIGHT_PX: float = 148.0   ## altura da torre desenhada, no mundo (arte de 57 px a 2,6×; quase a altura da Muralha)
 var ARROW_TOP_DY:    float = 12.0    ## o projétil nasce um pouco abaixo do topo (a balista)
 var sprite_path:     String = "res://characters/archer_tower/stopped.png"

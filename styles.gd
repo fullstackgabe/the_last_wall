@@ -6,6 +6,11 @@ const ICE    := Color(0.722, 0.831, 0.910)  # #B8D4E8 — tiles da Muralha, fund
 const BLOOD  := Color(0.545, 0.000, 0.000)  # #8B0000 — dano, game over
 const SNOW   := Color(0.910, 0.937, 0.961)  # #E8EFF5 — texto principal
 
+## Textos repetidos na interface: sempre a mesma frase (usuário 28/12)
+const TO_MENU := "Voltar ao menu"
+static func tap_word() -> String:
+	return "Toque" if DisplayServer.is_touchscreen_available() else "Clique"
+
 static func flat(color: Color, radius := 6, padding := 10) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
 	s.bg_color = color

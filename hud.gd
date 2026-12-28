@@ -30,7 +30,7 @@ func _build_ui() -> void:
 	panel.add_child(hbox)
 
 	_gold_label  = _make_label(Styles.GOLD_LIGHT)
-	_lives_label = _make_label(Styles.SNOW)
+	_lives_label = _make_label(LIVES_RED)
 	hbox.add_child(_gold_label)
 	hbox.add_child(_lives_label)
 
@@ -43,29 +43,47 @@ func _build_ui() -> void:
 ## onda começar (`in_s` = s até ela) e some sozinho.
 const WAVE_TEXT_LEAD := 3.5
 func announce_wave(n: int, in_s: float) -> void:
+	var lbl := _outlined_label("Onda %d" % n, Control.PRESET_CENTER_TOP)
+	lbl.offset_top = 20.0
+	_fade_in_out(lbl, maxf(in_s - WAVE_TEXT_LEAD, 0.0), 0.4, 2.2)
+
+## Legenda da fala do chefe (som em inglês), no centro inferior, enquanto ele fala (4,4 s; usuário 28/12).
+const BOSS_LINE := "Saudações. Espero que esteja pronto para o que vem pela frente."
+func show_boss_line() -> void:
+	var lbl := _outlined_label(BOSS_LINE, Control.PRESET_CENTER_BOTTOM)
+	lbl.grow_vertical = Control.GROW_DIRECTION_BEGIN
+	lbl.offset_bottom = -28.0
+	_fade_in_out(lbl, 0.0, 0.2, 4.4)
+
+## Texto sem quadro, com contorno escuro, transparente até o _fade_in_out.
+func _outlined_label(text: String, preset: Control.LayoutPreset) -> Label:
 	var lbl := _make_label(Styles.SNOW)
-	lbl.text = "Onda %d" % n
+	lbl.text = text
 	lbl.add_theme_font_size_override("font_size", 22)
 	lbl.add_theme_color_override("font_outline_color", Color(0.02, 0.05, 0.1))
 	lbl.add_theme_constant_override("outline_size", 8)
-	lbl.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	lbl.set_anchors_and_offsets_preset(preset)
 	lbl.grow_horizontal = Control.GROW_DIRECTION_BOTH
-	lbl.offset_top = 20.0
+	lbl.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	lbl.modulate.a = 0.0
 	add_child(lbl)
+	return lbl
+
+func _fade_in_out(lbl: Label, wait: float, fade_in: float, stay: float) -> void:
 	var tw := lbl.create_tween()
-	tw.tween_interval(maxf(in_s - WAVE_TEXT_LEAD, 0.0))
-	tw.tween_property(lbl, "modulate:a", 1.0, 0.4)
-	tw.tween_interval(2.2)
+	tw.tween_interval(wait)
+	tw.tween_property(lbl, "modulate:a", 1.0, fade_in)
+	tw.tween_interval(stay)
 	tw.tween_property(lbl, "modulate:a", 0.0, 0.6)
 	tw.tween_callback(lbl.queue_free)
 
-## Aviso do 1º gigante.
+## Aviso da espada de fogo na horda dos gigantes.
 func show_sword_tutorial() -> void:
 	var t := preload("res://sword_tutorial.gd").new()
 	t.sword = sword_power
 	add_child(t)
 
+const LIVES_RED := Color("ff6b5e")   ## vidas sempre em vermelho (usuário 28/12), legível no painel azul
 func _make_label(color: Color) -> Label:
 	var lbl := Label.new()
 	lbl.add_theme_color_override("font_color", color)
@@ -80,4 +98,3 @@ func _on_gold_changed(value: int) -> void:
 
 func _on_lives_changed(value: int) -> void:
 	_lives_label.text = "Vidas: %d" % value
-	_lives_label.add_theme_color_override("font_color", Color("ffb3a8") if value <= 1 else Styles.SNOW)   ## avisa na última

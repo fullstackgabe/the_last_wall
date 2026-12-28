@@ -1,5 +1,5 @@
 extends ColorRect
-## Aviso da espada de fogo no 1º gigante da partida (usuário 28/12): pausa o jogo e mostra o modal. No OK o
+## Aviso da espada de fogo na horda dos gigantes, uma vez por partida, no começo ou no meio (usuário 28/12): pausa o jogo e mostra o modal. No OK o
 ## jogo volta e a espada mostra "Clique para acender" até ser acesa uma vez (sword_power.gd).
 
 const Styles = preload("res://styles.gd")
@@ -15,8 +15,8 @@ func _ready() -> void:
 	var box := Control.new()
 	box.set_anchors_preset(Control.PRESET_CENTER)
 	add_child(box)
-	_label(box, "GIGANTE À VISTA!", 56, -150)
-	_label(box, "Use a espada de fogo para derrotá-lo.", 24, -50)
+	_label(box, "ESPADA DE FOGO", 56, -150)
+	_label(box, "Acenda para derrotar os gigantes.", 24, -50)
 	var ok := Button.new()
 	ok.text = "OK"
 	ok.position = Vector2(-Styles.ICE_BUTTON.x / 2.0, 20)

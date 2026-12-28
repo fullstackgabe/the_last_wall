@@ -28,7 +28,7 @@ var _wave_manager   = null
 var _jon_snow       = null
 var _hud = null
 var _fire_sword     := false   ## espada de fogo ativa agora (vale também para o Jon ressuscitado)
-var _sword_taught   := false   ## o aviso da espada no gigante já apareceu nesta partida
+var _sword_taught   := false   ## o aviso da espada de fogo já apareceu nesta partida
 var _respawning:    bool  = false
 var _respawn_timer: float = 0.0
 var _respawn_btn:   Button = null
@@ -53,6 +53,7 @@ func _ready() -> void:
 	GameState.state_changed.connect(_on_state_changed)
 	var hud = _Hud.new()
 	add_child(hud)
+	_wave_manager.boss_spawned.connect(hud.show_boss_line)
 	_wave_manager.wave_break.connect(hud.announce_wave)   ## "ONDA N" antes de cada onda (usuário 28/12)
 	hud.announce_wave(1, _WaveManager.FIRST_DELAY)
 	## espada de fogo: carrega com as mortes, ativa por um tempo ao clicar
@@ -110,24 +111,28 @@ func _build_respawn_ui() -> void:
 	_respawn_label.custom_minimum_size = Vector2(200, 24)
 	_respawn_canvas.add_child(_respawn_label)
 
-## 1º gigante já dentro da tela e espada com fogo: mostra o aviso, uma vez por partida. Quem já está
-## com a espada acesa não precisa dele.
-func _check_sword_tutorial() -> void:
-	var giant = _wave_manager._giant
-	if _sword_taught or not is_instance_valid(giant) or giant.global_position.y < 90.0:
-		return
-	if _fire_sword:
-		_sword_taught = true
-	elif is_instance_valid(_jon_snow) and _hud.sword_power.charge() >= _hud.sword_power.HINT_FROM:
-		_sword_taught = true
-		_tower_menu.hide_menu()
-		_hud.show_sword_tutorial()
+## Horda dos gigantes com fogo na espada apagada: o "Clique para acender" ao lado dela e, na 1ª vez da
+## partida, o aviso com OK. Vale igual no começo da horda ou no meio, quando o fogo juntar (usuário 28/12).
+func _check_sword_hint() -> void:
+	var sword = _hud.sword_power
+	var giants := get_tree().get_nodes_in_group("enemies").any(func(e): return e is Giant and e.global_position.y >= 90.0)
+	if not giants:
+		sword.highlighted = false
+	elif _fire_sword:
+		_sword_taught = true   ## já sabe acender
+	elif sword.is_ready() and sword.charge() >= sword.HINT_FROM:
+		sword.highlighted = true
+		if not _sword_taught:
+			_sword_taught = true
+			_tower_menu.hide_menu()
+			_hud.show_sword_tutorial()
 
 func _process(delta: float) -> void:
-	_check_sword_tutorial()
+	_check_sword_hint()
 	if not _respawning:
 		if not is_instance_valid(_jon_snow) and not _respawn_canvas.visible:
 			_respawning = true
+			_hud.sword_power.reset()
 			_respawn_timer = RESPAWN_DELAY
 			_respawn_canvas.visible = true
 			_respawn_label.visible = true
@@ -177,7 +182,7 @@ func _show_victory() -> void:
 func _show_end(text: String, color: Color) -> void:
 	var canvas := _overlay(text, color, "Jogar de novo", _restart)
 	var menu := Button.new()
-	menu.text = "Menu"
+	menu.text = Styles.TO_MENU
 	menu.position = Vector2((1280 - Styles.ICE_BUTTON.x) / 2.0, 426)
 	Styles.ice_button(menu, 22, true)
 	menu.pressed.connect(func():

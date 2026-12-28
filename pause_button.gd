@@ -70,7 +70,7 @@ func _open(by_keys: bool) -> void:
 	title.add_theme_color_override("font_color", Styles.SNOW)
 	box.add_child(title)
 	_stay = _button(box, "Continuar o jogo", -10, _close)
-	var leave := _button(box, "Sair para o menu", 66, _leave, true)
+	var leave := _button(box, Styles.TO_MENU, 66, _leave, true)
 	for side in [SIDE_TOP, SIDE_BOTTOM]:
 		_stay.set_focus_neighbor(side, _stay.get_path_to(leave))
 		leave.set_focus_neighbor(side, leave.get_path_to(_stay))

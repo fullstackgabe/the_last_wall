@@ -3,8 +3,8 @@ extends "res://archer_tower.gd"
 
 ## Torre de Vidro de Dragão: um mago de capuz branco (da cintura para cima, saindo do topo
 ## da torre) com as mãos levantadas e um cristal de vidro de dragão girando acima delas.
-## O cristal solta um RAIO ROXO CONTÍNUO no alvo, que fica mais forte com o tempo (RAMP_*); o dobro
-## no Night King (vidro de dragão mata White Walkers). O gigante quase não sente (tower_resist).
+## O cristal solta um RAIO ROXO CONTÍNUO no alvo, que fica mais forte com o tempo (RAMP_*); ×6
+## no Night King (boss_mult) e ×4 nos gigantes (Giant.crystal_resist).
 
 var mage_path := "res://characters/dragonglass_tower/mage.png"   ## mage_black.png = versão de capuz preto
 const CRYSTAL_PATH := "res://characters/dragonglass_tower/crystal_float.png"
@@ -41,7 +41,7 @@ func _init() -> void:
 	TOWER_HEIGHT_PX = 135.0   ## arte sem ameias (54 px): com 148 a pedra ficava mais larga que a das outras (28/12)
 	sprite_path  = "res://characters/dragonglass_tower/body.png"   ## corpo sem ameias nem neve, com um buraco escuro no topo
 	icon_path    = "res://characters/dragonglass_tower/icon.png"
-	boss_mult    = 4.0    ## 2 → 4: com o chefe de 1000 de vida, só ela resolve (usuário 28/12)
+	boss_mult    = 6.0    ## 4 → 6: compensa a barricada, que agora cai em 3 golpes do chefe (28/12)
 	turret_folder = ""
 	top_sprite_path = ""
 

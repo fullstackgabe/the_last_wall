@@ -14,13 +14,13 @@ signal activated
 signal expired
 
 const KILLS_TO_CHARGE := 30
-const FIRE_HITS := 24         ## golpes em chamas por carga: 2 gigantes × 12 golpes (720 ÷ 60)
+const FIRE_HITS := 24         ## golpes em chamas por carga cheia (um gigante leva 15)
 const BLADE_TOP := 3.0         ## ponta da lâmina no PNG (px)
 const BLADE_BOTTOM := 96.0     ## onde a lâmina encontra a guarda (px)
 const BLADE_X := 14.0          ## eixo da lâmina no PNG
 const PAD := Vector2(10, 6)
-## Aviso "Clique para acender" à esquerda do quadro: só depois do modal do 1º gigante (sword_tutorial.gd, usuário 28/12).
-const HINT_FROM := 0.25        ## com menos fogo que isso (6 golpes) o aviso do gigante espera
+## Aviso "Clique para acender" à esquerda do quadro: só com gigante na tela (main._check_sword_hint, usuário 28/12).
+const HINT_FROM := 15.0 / FIRE_HITS   ## o modal e o aviso só aparecem com fogo para matar um gigante inteiro (usuário 28/12)
 const HINT_FONT := 18
 const HINT_GAP := 34.0         ## espaço da seta, entre a frase e o quadro
 
@@ -29,12 +29,13 @@ var _active := false
 var _t := 0.0
 var _icon: Texture2D
 var _frame := Styles.ice_box("ice_panel")
+var _lit := Styles.ice_box("ice_panel_hover")
 var _isz := Vector2.ZERO       ## tamanho do PNG em pé (28×130)
 var _fire: CPUParticles2D
 var _core: CPUParticles2D
-var highlighted := false       ## ligado pelo sword_tutorial.gd
+var highlighted := false       ## ligado pelo main.gd e pelo sword_tutorial.gd
 var _hint := 0.0               ## 0 escondido, 1 à mostra
-var _hint_text := "Clique para acender"
+var _hint_text := Styles.tap_word() + " para acender"
 var _hint_w := 0.0
 var _beat := 0.0               ## 0 a 1, força da batida
 
@@ -52,8 +53,6 @@ func _ready() -> void:
 	offset_top = 16.0
 	offset_bottom = 16.0 + sz.y
 	mouse_filter = Control.MOUSE_FILTER_STOP
-	if DisplayServer.is_touchscreen_available():
-		_hint_text = "Toque para acender"
 	_hint_w = ThemeDB.fallback_font.get_string_size(_hint_text, HORIZONTAL_ALIGNMENT_LEFT, -1, HINT_FONT).x
 	_fire = _make_fire(60, 0.32, 0.22, 0.42,
 		[Color(1.0, 0.8, 0.3, 0.95), Color(1.0, 0.4, 0.05, 0.75), Color(0.5, 0.08, 0.0, 0.0)])
@@ -104,6 +103,13 @@ func add_kill(amount: int = 1) -> void:
 	## 30 golpes enchem tudo (matar um gigante manda 30 = enche de uma vez)
 	_fuel = minf(_fuel + float(amount) * FIRE_HITS / KILLS_TO_CHARGE, FIRE_HITS)
 
+## O Jon morreu: perde todo o fogo, aceso ou guardado (usuário 28/12).
+func reset() -> void:
+	_fuel = 0.0
+	if _active:
+		_active = false
+		expired.emit()
+
 func _hint_on() -> bool:
 	return highlighted and is_ready()
 
@@ -128,7 +134,7 @@ func _fill() -> float:
 
 ## Cada golpe do Jon: com a espada apagada, carrega; em chamas, gasta um golpe.
 func on_jon_hit(amount: int) -> void:
-	if _active:
+	if _active:   ## acesa só gasta, mesmo matando um gigante (usuário 28/12)
 		_fuel -= 1.0
 		if _fuel <= 0.0:
 			_active = false
@@ -160,14 +166,11 @@ func _process(delta: float) -> void:
 
 func _draw() -> void:
 	var pulse := 0.5 + 0.5 * sin(_t * 6.0)
-	## quadro igual ao painel do HUD; brilha em laranja a cada batida quando dá para acender
-	for i in 3:
-		if _beat > 0.05:
-			draw_style_box(Styles.bordered(Color.TRANSPARENT, Color(1.0, 0.55, 0.1, _beat * (0.45 - 0.13 * i)), 4 + i * 2, 3),
-				Rect2(Vector2.ZERO, size).grow(3.0 + i * 3.0))
+	## quadro igual ao painel do HUD; a cada batida clareia como um botão com o mouse em cima (usuário 28/12)
 	draw_style_box(_frame, Rect2(Vector2.ZERO, size))
-	if _hint > 0.0:
-		draw_style_box(Styles.bordered(Color.TRANSPARENT, Color(1.0, 0.62, 0.18, _hint), 2, 2), Rect2(Vector2.ZERO, size))
+	if _beat > 0.05:
+		_lit.modulate_color.a = _beat
+		draw_style_box(_lit, Rect2(Vector2.ZERO, size))
 	if _icon == null:
 		return
 	## espada deitada: gira o desenho -90° (ponta para a esquerda)
@@ -194,4 +197,4 @@ func _draw_hint() -> void:
 	for grow in [2.0, 0.0]:   ## contorno escuro primeiro
 		for i in 5:
 			var r := Rect2(x + i * 3.0, y - (5 - i) * 3.0, 3.0, (5 - i) * 6.0)
-			draw_rect(r.grow(grow), Color(1.0, 0.62, 0.18, _hint) if grow == 0.0 else Color(0.02, 0.05, 0.1, _hint))
+			draw_rect(r.grow(grow), Color(1.0, 0.95, 0.85, _hint) if grow == 0.0 else Color(0.02, 0.05, 0.1, _hint))

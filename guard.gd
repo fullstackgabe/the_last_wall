@@ -169,6 +169,7 @@ func take_damage(amount: float, _from_hero := false) -> void:
 	hp -= amount
 	_since_combat = 0.0
 	if hp <= 0.0:
+		Sfx.play("guard_die", -7.0, 0.1)   ## o grito do Jon mais grave (Freesound 554443, CC0), tom diferente a cada um (usuário 28/12)
 		remove_from_group("heroes")
 		died.emit()
 		var t := create_tween()
