@@ -16,7 +16,7 @@ func _ready() -> void:
 	_overlay.visible = false
 	add_child(_overlay)
 	var lbl := Label.new()
-	lbl.text = "Gire o aparelho\npara jogar deitado"
+	lbl.text = "Rotate your device\nto play in landscape"
 	lbl.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	lbl.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
 	lbl.set_anchors_preset(Control.PRESET_FULL_RECT)

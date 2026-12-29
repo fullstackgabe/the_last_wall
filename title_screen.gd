@@ -28,7 +28,7 @@ var _star_pts: Array = []    # [pos, fase, velocidade]
 var _crows: Node2D
 var _crow_list: Array = []   # [pos, vel, fase]
 var _crow_cd := 3.0
-var _help: Control
+var _language: Control
 var _meteor := {}          # estrela cadente: pos, vel, vida
 var _meteor_cd := 5.0
 var _t := 0.0
@@ -212,11 +212,11 @@ func _add_ui() -> void:
 	var ui := CanvasLayer.new()
 	ui.layer = 5
 	add_child(ui)
-	_help = _build_help()
-	Styles.fit_canvas(ui, _help.get_child(0))
+	_language = _build_language()
+	Styles.fit_canvas(ui, _language.get_child(0))
 
 	var title := Label.new()
-	title.text = "A ÚLTIMA MURALHA"
+	title.text = "THE LAST WALL"
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.size = Vector2(1280, 90)
 	title.position = Vector2(0, 150)
@@ -230,7 +230,7 @@ func _add_ui() -> void:
 	ui.add_child(title)
 
 	var sub := Label.new()
-	sub.text = "O inverno chegou. Segure a muralha até o fim."
+	sub.text = "Winter is here. Hold the wall to the end."
 	sub.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	sub.size = Vector2(1280, 30)
 	sub.position = Vector2(0, 240)
@@ -244,22 +244,22 @@ func _add_ui() -> void:
 	tw.tween_property(title, "modulate", Color(0.8, 0.92, 1.0), 2.2).set_trans(Tween.TRANS_SINE)
 	tw.tween_property(title, "modulate", Color.WHITE, 2.2).set_trans(Tween.TRANS_SINE)
 
-	var play := _button("Jogar", 322)
+	var play := _button("Play", 322)
 	play.pressed.connect(func():
 		GameState.reset()
 		get_tree().change_scene_to_file("res://main.tscn"))
 	ui.add_child(play)
-	var how := _button("Tutorial", 396, true)
-	how.pressed.connect(func():
-		_help.visible = true)
-	ui.add_child(how)
+	var language := _button("Language", 396, true)
+	language.pressed.connect(func():
+		_language.visible = true)
+	ui.add_child(language)
 	## sem foco automático (usuário 14/12): o botão só acende ao tocar/clicar
 
-	ui.add_child(_help)
-	## o texto fica no meio da tela: título e botões somem enquanto a ajuda está aberta
-	_help.visibility_changed.connect(func():
-		for c in [title, sub, play, how]:
-			c.visible = not _help.visible)
+	ui.add_child(_language)
+	## o texto fica no meio da tela: título e botões somem enquanto a tela de idioma está aberta
+	_language.visibility_changed.connect(func():
+		for c in [title, sub, play, language]:
+			c.visible = not _language.visible)
 
 func _button(text: String, y: float, dark := false) -> Button:
 	var b := Button.new()
@@ -269,7 +269,8 @@ func _button(text: String, y: float, dark := false) -> Button:
 	Styles.ice_button(b, 22, dark)
 	return b
 
-func _build_help() -> Control:
+## Tela de idioma (usuário 28/12, no lugar do Tutorial): o atual fica no gelo claro, o outro no escuro.
+func _build_language() -> Control:
 	var dim := Control.new()
 	dim.size = Vector2(1280, 720)
 	dim.visible = false
@@ -277,61 +278,25 @@ func _build_help() -> Control:
 	shade.color = Color(0, 0, 0, 0.8)
 	dim.add_child(shade)
 	var title := Label.new()
-	title.text = "TUTORIAL"
+	title.text = "LANGUAGE"
 	title.position = Vector2(0, 96)
 	title.size = Vector2(1280, 0)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 56)
 	title.add_theme_color_override("font_color", Styles.SNOW)
 	dim.add_child(title)
-	## um cartão de gelo por dica: figura do jogo em cima, frase curta embaixo (usuário 28/12)
-	var cards := HBoxContainer.new()
-	cards.position = Vector2(0, 226)
-	cards.size = Vector2(1280, 330)
-	cards.alignment = BoxContainer.ALIGNMENT_CENTER
-	cards.add_theme_constant_override("separation", 24)
-	cards.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	for tip in [["res://characters/archer_tower/icon.png", "Construa torres nos círculos de pedra."],
-			["res://characters/jon_snow/stopped.png", Styles.tap_word() + " no mapa para mover o herói."],
-			["res://ui/sword_icon.png", "Golpes juntam fogo. " + Styles.tap_word() + " na espada para acender."],
-			["res://characters/skeleton/stopped.png", "Inimigo que passa tira vidas."]]:
-		cards.add_child(_tip_card(tip[0], tip[1]))
-	dim.add_child(cards)
+	var options := [_button("English", 300), _button("Português", 384)]
+	var paint := func() -> void:
+		for i in 2:
+			Styles.ice_button(options[i], 22, (i == 1) != Lang.is_pt())
+	for i in 2:
+		options[i].pressed.connect(func() -> void:
+			Lang.set_pt(i == 1)
+			paint.call())
+		dim.add_child(options[i])
+	paint.call()
 	dim.add_child(_back_arrow(func(): dim.visible = false))
 	return dim
-
-func _tip_card(art_path: String, text: String) -> Control:
-	var card := PanelContainer.new()
-	card.custom_minimum_size = Vector2(264, 330)
-	card.mouse_filter = Control.MOUSE_FILTER_IGNORE
-	card.add_theme_stylebox_override("panel", Styles.ice_box("ice_panel", 20.0, 20.0))
-	var box := VBoxContainer.new()
-	box.add_theme_constant_override("separation", 14)
-	card.add_child(box)
-	var art: Texture2D = load(art_path)
-	var crop := AtlasTexture.new()   ## só a parte desenhada
-	crop.atlas = art
-	crop.region = Rect2(art.get_image().get_used_rect())
-	var pic := TextureRect.new()
-	pic.texture = crop
-	pic.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	pic.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
-	pic.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
-	var k := maxf(1.0, floorf(150.0 / crop.region.size.y))   ## aumento inteiro: pixels iguais
-	pic.custom_minimum_size = crop.region.size * k
-	pic.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
-	pic.size_flags_vertical = Control.SIZE_SHRINK_CENTER | Control.SIZE_EXPAND
-	box.add_child(pic)
-	var txt := Label.new()
-	txt.text = text
-	txt.custom_minimum_size = Vector2(224, 104)
-	txt.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
-	txt.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	txt.vertical_alignment = VERTICAL_ALIGNMENT_CENTER
-	txt.add_theme_font_size_override("font_size", 22)
-	txt.add_theme_color_override("font_color", Styles.SNOW)
-	box.add_child(txt)
-	return card
 
 ## Setinha de voltar sem moldura, igual à do Hordas do Deserto, em azul (usuário 28/12). A área de toque
 ## (64×64) é maior que o desenho; Esc faz o mesmo.
@@ -356,5 +321,5 @@ func _back_arrow(on_pressed: Callable) -> Button:
 	return btn
 
 func _unhandled_input(event: InputEvent) -> void:
-	if _help.visible and event.is_action_pressed("ui_cancel"):
-		_help.visible = false
+	if _language.visible and event.is_action_pressed("ui_cancel"):
+		_language.visible = false

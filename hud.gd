@@ -43,12 +43,12 @@ func _build_ui() -> void:
 ## onda começar (`in_s` = s até ela) e some sozinho.
 const WAVE_TEXT_LEAD := 3.5
 func announce_wave(n: int, in_s: float) -> void:
-	var lbl := _outlined_label("Onda %d" % n, Control.PRESET_CENTER_TOP)
+	var lbl := _outlined_label(tr("Wave %d") % n, Control.PRESET_CENTER_TOP)
 	lbl.offset_top = 20.0
 	_fade_in_out(lbl, maxf(in_s - WAVE_TEXT_LEAD, 0.0), 0.4, 2.2)
 
-## Legenda da fala do chefe (som em inglês), no centro inferior, enquanto ele fala (4,4 s; usuário 28/12).
-const BOSS_LINE := "Saudações. Espero que esteja pronto para o que vem pela frente."
+## Legenda da fala do chefe (som em inglês; a legenda segue o idioma), no centro inferior, enquanto ele fala (4,4 s; usuário 28/12).
+const BOSS_LINE := "Greetings. I hope you are ready for what lies ahead."
 func show_boss_line() -> void:
 	var lbl := _outlined_label(BOSS_LINE, Control.PRESET_CENTER_BOTTOM)
 	lbl.grow_vertical = Control.GROW_DIRECTION_BEGIN
@@ -93,8 +93,8 @@ func _make_label(color: Color) -> Label:
 # ---------------------------------------------------------------------------
 
 func _on_gold_changed(value: int) -> void:
-	_gold_label.text = "Ouro: %d" % value
+	_gold_label.text = tr("Gold: %d") % value
 
 
 func _on_lives_changed(value: int) -> void:
-	_lives_label.text = "Vidas: %d" % value
+	_lives_label.text = tr("Lives: %d") % value

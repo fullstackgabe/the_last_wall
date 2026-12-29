@@ -17,17 +17,17 @@ signal cancelled
 ## Preços do usuário (28/12), na ordem do roteiro: Flecha no início, Guardiões durante os esqueletos, Fogo
 ## Grego antes dos lobos; o dragão quebra as do meio e o ouro dos lobos paga a Obsidiana para o chefe.
 const TOWER_DEFS := [
-	{"type": "archer",      "label": "Torre de Flecha", "cost": 100,  "locked": false,
-	 "desc": "Vários ataques em menos tempo",
+	{"type": "archer",      "label": "Arrow Tower", "cost": 100,  "locked": false,
+	 "desc": "Many attacks in less time",
 	 "script": "res://archer_tower.gd"},
-	{"type": "barracks",    "label": "Torre de Guardiões", "cost": 200, "locked": false,
-	 "desc": "Ajuda a segurar as hordas",
+	{"type": "barracks",    "label": "Guardian Tower", "cost": 200, "locked": false,
+	 "desc": "Helps hold back the hordes",
 	 "script": "res://guard_tower.gd"},
-	{"type": "wildfire",    "label": "Fogo Grego", "cost": 300, "locked": false,
-	 "desc": "Dano em área com queimação e lentidão",
+	{"type": "wildfire",    "label": "Greek Fire", "cost": 300, "locked": false,
+	 "desc": "Area damage that burns and slows",
 	 "script": "res://wildfire_tower.gd"},
-	{"type": "dragonglass", "label": "Obsidiana", "cost": 400, "locked": false,
-	 "desc": "Raio contínuo com dano que aumenta com o tempo",
+	{"type": "dragonglass", "label": "Obsidian", "cost": 400, "locked": false,
+	 "desc": "Continuous beam that grows stronger over time",
 	 "script": "res://dragonglass_tower.gd"},
 ]
 
@@ -191,7 +191,7 @@ func show_at_pad(pad) -> void:
 		_title.text = _get_tower_label(pad.tower)
 		_title.reset_size()
 		_title.position = Vector2(-_title.size.x / 2.0, -RING_R - 52)
-		_sell_btn.text = "Vender\n+%d" % sell_value(pad.tower.tower_type)
+		_sell_btn.text = tr("Sell\n+%d") % sell_value(pad.tower.tower_type)
 	## torre de guardiões (usuário 22/12): "Vender" no alto e X no fundo, os dois dentro do círculo
 	var sell_y := RING_R
 	var close_y := RING_R
@@ -257,7 +257,7 @@ func _refresh_buttons() -> void:
 
 func _on_hover(d: Dictionary) -> void:
 	## Nome + o que a torre faz, sem números nem "forte/fraca contra" (usuário 28/12).
-	var txt: String = "%s\n%s" % [d.label, d.desc]
+	var txt: String = "%s\n%s" % [tr(d.label), tr(d.desc)]
 	_info_label.text = txt
 	_info.reset_size()
 	var sz := _info.get_combined_minimum_size()

@@ -116,7 +116,7 @@ func _ready() -> void:
 
 	_setup()
 	if spawn_cry:
-		Sfx.play(spawn_cry, -8.0, 0.03)
+		Sfx.play(spawn_cry, spawn_cry_db, 0.03)
 
 	_anim = _SpriteAnimator.new()
 	add_child(_anim)
@@ -260,6 +260,7 @@ var hero_resist := 1.0      ## dano do golpe do Jon (o Night King é imune: só 
 var fall_scene: GDScript = null   ## animação própria de morte em vez de desmontar (giant_fall.gd, boss_fall.gd)
 var bone_death := false   ## true = desmonta em ossos ao morrer (bone_collapse.gd)
 var spawn_cry := ""   ## grito ao aparecer (gigante e chefe, usuário 28/12)
+var spawn_cry_db := -8.0
 var death_cry := ""   ## grito ao morrer, junto com o die_sound
 var die_sound := "enemy_die"   ## esqueleto: pescoço quebrando (Freesound 144159); lobo: "wolf_die"
 

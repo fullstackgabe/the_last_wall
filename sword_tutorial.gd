@@ -15,8 +15,8 @@ func _ready() -> void:
 	var box := Control.new()
 	box.set_anchors_preset(Control.PRESET_CENTER)
 	add_child(box)
-	_label(box, "ESPADA DE FOGO", 56, -150)
-	_label(box, "Acenda para derrotar os gigantes.", 24, -50)
+	_label(box, "FIRE SWORD", 56, -150)
+	_label(box, "Light it to defeat the giants.", 24, -50)
 	var ok := Button.new()
 	ok.text = "OK"
 	ok.position = Vector2(-Styles.ICE_BUTTON.x / 2.0, 20)

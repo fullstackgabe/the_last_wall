@@ -60,7 +60,7 @@ func _build_mute_button() -> void:
 	_mute_btn.custom_minimum_size = Vector2(48, 48)
 	_mute_btn.size = Vector2(48, 48)
 	_mute_btn.set_anchors_and_offsets_preset(Control.PRESET_CENTER_RIGHT, Control.PRESET_MODE_KEEP_SIZE, 12)
-	_mute_btn.tooltip_text = "Som ligado/desligado (M)"
+	_mute_btn.tooltip_text = "Sound on/off (M)"
 	for st in ["normal", "hover", "pressed"]:
 		_mute_btn.add_theme_stylebox_override(st, Styles.ice_box("ice_panel" if st == "normal" else "ice_panel_hover"))
 	_mute_btn.draw.connect(draw_speaker.bind(_mute_btn))

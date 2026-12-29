@@ -96,7 +96,7 @@ func _build_respawn_ui() -> void:
 	var cx := 1280 / 2.0
 
 	_respawn_btn = Button.new()
-	_respawn_btn.text = "Ressuscitar"
+	_respawn_btn.text = "Revive"
 	_respawn_btn.position = Vector2(cx - Styles.ICE_BUTTON.x / 2.0, 4)
 	_respawn_btn.disabled = true
 	Styles.ice_button(_respawn_btn)
@@ -141,7 +141,7 @@ func _process(delta: float) -> void:
 
 	_respawn_timer -= delta
 	if _respawn_timer > 0.0:
-		_respawn_label.text = "Aguarde %ds" % ceili(_respawn_timer)
+		_respawn_label.text = tr("Wait %ds") % ceili(_respawn_timer)
 	else:
 		_respawn_label.visible = false
 		_respawn_btn.disabled = false
@@ -172,15 +172,15 @@ func _on_state_changed(new_state: GameState.State) -> void:
 
 func _show_game_over() -> void:
 	Sfx.stop_wind()
-	_show_end("A MURALHA CAIU", Styles.BLOOD.lightened(0.3))
+	_show_end("THE WALL HAS FALLEN", Styles.BLOOD.lightened(0.3))
 
 ## O Night King morreu na onda final.
 func _show_victory() -> void:
 	Sfx.stop_wind()
-	_show_end("VOCÊ VENCEU", Styles.SNOW)
+	_show_end("YOU WON", Styles.SNOW)
 
 func _show_end(text: String, color: Color) -> void:
-	var canvas := _overlay(text, color, "Jogar de novo", _restart)
+	var canvas := _overlay(text, color, "Play again", _restart)
 	var menu := Button.new()
 	menu.text = Styles.TO_MENU
 	menu.position = Vector2((1280 - Styles.ICE_BUTTON.x) / 2.0, 426)

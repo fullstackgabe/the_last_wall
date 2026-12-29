@@ -3,6 +3,7 @@ extends "res://enemy_base.gd"
 
 func _setup() -> void:
 	spawn_cry = "boss_cry"   ## "Greeting Demon" (cylon8472, Freesound 184189, CC0), escolha do usuário 28/12
+	spawn_cry_db = -3.0   ## a fala estava baixa (usuário 28/12)
 	death_cry = "boss_die"   ## "dyingBeast" (Freesound 734841, CC0)
 	fall_scene = preload("res://boss_fall.gd")   ## explode em gelo antes da vitória (usuário 28/12)
 	die_sound = ""

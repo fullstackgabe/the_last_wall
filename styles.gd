@@ -7,9 +7,7 @@ const BLOOD  := Color(0.545, 0.000, 0.000)  # #8B0000 — dano, game over
 const SNOW   := Color(0.910, 0.937, 0.961)  # #E8EFF5 — texto principal
 
 ## Textos repetidos na interface: sempre a mesma frase (usuário 28/12)
-const TO_MENU := "Voltar ao menu"
-static func tap_word() -> String:
-	return "Toque" if DisplayServer.is_touchscreen_available() else "Clique"
+const TO_MENU := "Back to menu"
 
 static func flat(color: Color, radius := 6, padding := 10) -> StyleBoxFlat:
 	var s := StyleBoxFlat.new()
@@ -49,12 +47,16 @@ static func ice_button(btn: Button, text_size := 22, dark := false) -> void:
 			box.modulate_color = Color(0.5, 0.56, 0.64)
 		btn.add_theme_stylebox_override(state, box)
 	## um botão aceso por vez: o mouse em cima deste apaga o que foi escolhido no teclado
-	btn.mouse_entered.connect(func() -> void:
-		var chosen := btn.get_viewport().gui_get_focus_owner()
-		if chosen and chosen != btn:
-			chosen.release_focus())
+	if not btn.has_meta("ice"):   ## repintar o mesmo botão não liga o sinal de novo
+		btn.set_meta("ice", true)
+		btn.mouse_entered.connect(_drop_other_focus.bind(btn))
 	for state in ["font_color", "font_hover_color", "font_pressed_color", "font_hover_pressed_color", "font_focus_color", "font_disabled_color"]:
 		btn.add_theme_color_override(state, SNOW if dark else NIGHT)
+
+static func _drop_other_focus(btn: Button) -> void:
+	var chosen := btn.get_viewport().gui_get_focus_owner()
+	if chosen and chosen != btn:
+		chosen.release_focus()
 
 ## Bloco de gelo que estica (`tools/ice_button.py`), para painéis e o menu das torres: "ice_panel", "ice_slot"
 ## (mais "_hover" e "ice_slot_off"). A neve passa 12 px acima do retângulo.

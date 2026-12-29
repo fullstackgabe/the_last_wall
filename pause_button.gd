@@ -62,14 +62,14 @@ func _open(by_keys: bool) -> void:
 	box.set_anchors_preset(Control.PRESET_CENTER)
 	_modal.add_child(box)
 	var title := Label.new()
-	title.text = "JOGO PAUSADO"
+	title.text = "GAME PAUSED"
 	title.position = Vector2(-640, -110)
 	title.size = Vector2(1280, 80)
 	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	title.add_theme_font_size_override("font_size", 56)
 	title.add_theme_color_override("font_color", Styles.SNOW)
 	box.add_child(title)
-	_stay = _button(box, "Continuar o jogo", -10, _close)
+	_stay = _button(box, "Resume game", -10, _close)
 	var leave := _button(box, Styles.TO_MENU, 66, _leave, true)
 	for side in [SIDE_TOP, SIDE_BOTTOM]:
 		_stay.set_focus_neighbor(side, _stay.get_path_to(leave))

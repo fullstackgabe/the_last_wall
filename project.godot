@@ -10,13 +10,14 @@ config_version=5
 
 [application]
 
-config/name="A Última Muralha"
+config/name="The Last Wall"
 run/main_scene="res://title_screen.tscn"
 config/features=PackedStringArray("4.7", "GL Compatibility")
 config/icon="res://icon.svg"
 
 [autoload]
 
+Lang="*res://lang.gd"
 Sfx="*res://sfx.gd"
 OrientationHint="*res://orientation_hint.gd"
 GameState="*res://game_state.gd"

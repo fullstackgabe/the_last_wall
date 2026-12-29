@@ -35,7 +35,7 @@ var _fire: CPUParticles2D
 var _core: CPUParticles2D
 var highlighted := false       ## ligado pelo main.gd e pelo sword_tutorial.gd
 var _hint := 0.0               ## 0 escondido, 1 à mostra
-var _hint_text := Styles.tap_word() + " para acender"
+var _hint_text := tr("Tap to light it" if DisplayServer.is_touchscreen_available() else "Click to light it")
 var _hint_w := 0.0
 var _beat := 0.0               ## 0 a 1, força da batida
 
