@@ -1,6 +1,6 @@
 extends Node
-## Autoload `Lang`: idioma do jogo. Os textos no código e nas cenas são em inglês (padrão); o português vem
-## de `PT`. Texto fixo em Label/Button é traduzido sozinho pelo Godot; texto montado com % passa por tr().
+## Autoload `Lang`: idioma do jogo. O padrão é português. Os textos no código e nas cenas são em inglês
+## (chaves) e o português vem de `PT`. Texto fixo em Label/Button é traduzido sozinho pelo Godot; texto montado com % passa por tr().
 ## A escolha (botão na tela inicial) fica salva em user://language.cfg.
 
 const SETTINGS := "user://language.cfg"
@@ -47,10 +47,10 @@ func _ready() -> void:
 		t.add_message(key, PT[key])
 	TranslationServer.add_translation(t)
 	var cfg := ConfigFile.new()
-	var saved := "en"
+	var saved := "pt_BR"
 	if cfg.load(SETTINGS) == OK:
-		saved = str(cfg.get_value("language", "locale", "en"))
-	TranslationServer.set_locale("pt_BR" if saved == "pt_BR" else "en")
+		saved = str(cfg.get_value("language", "locale", "pt_BR"))
+	TranslationServer.set_locale("pt_BR" if saved != "en" else "en")
 
 func is_pt() -> bool:
 	return TranslationServer.get_locale().begins_with("pt")
